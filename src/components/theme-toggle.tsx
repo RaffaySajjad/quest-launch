@@ -20,9 +20,8 @@ export function ThemeToggle() {
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="icon"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-      className="fixed top-4 right-4 z-50"
     >
       {theme === 'light' ? (
         <Moon className="h-4 w-4" />
