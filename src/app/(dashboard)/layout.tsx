@@ -3,8 +3,16 @@
 import * as React from 'react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { TopBar } from '@/components/top-bar'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 import { usePathname } from 'next/navigation'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 
 export default function DashboardLayout({
   children,
@@ -12,8 +20,9 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
   const pathname = usePathname()
-  
+
   // Generate breadcrumbs from pathname
   const segments = pathname.split('/').filter(Boolean)
   const breadcrumbs = segments.map((segment, index) => {
@@ -24,26 +33,45 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <AppSidebar 
-        isCollapsed={sidebarCollapsed} 
-        onCollapse={setSidebarCollapsed} 
-      />
-      
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block">
+        <AppSidebar
+          isCollapsed={sidebarCollapsed}
+          onCollapse={setSidebarCollapsed}
+        />
+      </div>
+
+      {/* Mobile Sidebar */}
+      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+        <SheetContent side="left" className="w-[240px] p-0">
+          <AppSidebar
+            isCollapsed={false}
+            onCollapse={() => setMobileSidebarOpen(false)}
+            isMobile
+          />
+        </SheetContent>
+      </Sheet>
+
       <div className="flex flex-1 flex-col overflow-hidden">
-        <TopBar />
-        
+        <TopBar onMenuClick={() => setMobileSidebarOpen(true)} />
+
         {breadcrumbs.length > 0 && (
-          <div className="border-b px-6 py-2">
+          <div className="overflow-x-auto border-b px-4 py-2 sm:px-6">
             <Breadcrumb>
-              <BreadcrumbList>
+              <BreadcrumbList className="flex-nowrap">
                 {breadcrumbs.map((crumb, index) => (
                   <React.Fragment key={crumb.href}>
                     {index > 0 && <BreadcrumbSeparator />}
                     <BreadcrumbItem>
                       {crumb.isLast ? (
-                        <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                        <BreadcrumbPage className="max-w-[150px] truncate">
+                          {crumb.label}
+                        </BreadcrumbPage>
                       ) : (
-                        <BreadcrumbLink href={crumb.href}>
+                        <BreadcrumbLink
+                          href={crumb.href}
+                          className="max-w-[150px] truncate"
+                        >
                           {crumb.label}
                         </BreadcrumbLink>
                       )}
@@ -54,11 +82,9 @@ export default function DashboardLayout({
             </Breadcrumb>
           </div>
         )}
-        
+
         <main className="flex-1 overflow-y-auto bg-background">
-          <div className="h-full p-6">
-            {children}
-          </div>
+          <div className="h-full p-4 sm:p-6">{children}</div>
         </main>
       </div>
     </div>

@@ -72,12 +72,17 @@
     background-size: 400% 400%;
     animation: aurora 20s ease-in-out infinite;
   }
-  
+
   @keyframes aurora {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
   }
-  
+
   .gradient-shine {
     background: linear-gradient(
       110deg,
@@ -90,7 +95,7 @@
     background-size: 200% 100%;
     animation: shine 3s ease-in-out infinite;
   }
-  
+
   @keyframes shine {
     0% {
       background-position: 200% 0;
@@ -99,13 +104,14 @@
       background-position: -200% 0;
     }
   }
-  
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
-  
+
   @keyframes float {
-    0%, 100% {
+    0%,
+    100% {
       transform: translateY(0px);
     }
     50% {

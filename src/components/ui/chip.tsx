@@ -6,12 +6,12 @@ interface ChipProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'secondary' | 'outline'
 }
 
-export function Chip({ 
+export function Chip({
   children,
   onRemove,
   variant = 'default',
   className,
-  ...props 
+  ...props
 }: ChipProps) {
   return (
     <div

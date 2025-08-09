@@ -32,17 +32,20 @@ interface CommandDialogProps {
 export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
   const router = useRouter()
 
-  const runCommand = React.useCallback((command: () => void) => {
-    onOpenChange(false)
-    command()
-  }, [onOpenChange])
+  const runCommand = React.useCallback(
+    (command: () => void) => {
+      onOpenChange(false)
+      command()
+    },
+    [onOpenChange]
+  )
 
   return (
     <CommandDialogPrimitive open={open} onOpenChange={onOpenChange}>
       <CommandInput placeholder="Type a command or search..." />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
-        
+
         <CommandGroup heading="Quick Actions">
           <CommandItem
             onSelect={() => runCommand(() => router.push('/campaigns/new'))}
@@ -63,9 +66,9 @@ export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
             <span>Add Playbook</span>
           </CommandItem>
         </CommandGroup>
-        
+
         <CommandSeparator />
-        
+
         <CommandGroup heading="Navigation">
           <CommandItem
             onSelect={() => runCommand(() => router.push('/dashboard'))}

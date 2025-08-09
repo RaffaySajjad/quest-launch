@@ -5,10 +5,10 @@ interface SkeletonBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   lines?: number
 }
 
-export function SkeletonBlock({ 
-  lines = 3, 
+export function SkeletonBlock({
+  lines = 3,
   className,
-  ...props 
+  ...props
 }: SkeletonBlockProps) {
   return (
     <div className={cn('space-y-2', className)} {...props}>

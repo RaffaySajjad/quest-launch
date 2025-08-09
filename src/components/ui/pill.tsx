@@ -4,11 +4,7 @@ interface PillProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'default' | 'secondary' | 'outline'
 }
 
-export function Pill({ 
-  className, 
-  variant = 'default',
-  ...props 
-}: PillProps) {
+export function Pill({ className, variant = 'default', ...props }: PillProps) {
   return (
     <span
       className={cn(

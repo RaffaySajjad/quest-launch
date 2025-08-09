@@ -18,7 +18,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex min-h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center',
+        'flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center sm:min-h-[400px] sm:p-8',
         className
       )}
       {...props}
@@ -28,9 +28,7 @@ export function EmptyState({
       )}
       <h3 className="mt-4 text-lg font-semibold">{title}</h3>
       {description && (
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          {description}
-        </p>
+        <p className="mb-4 mt-2 text-sm text-muted-foreground">{description}</p>
       )}
       {action}
     </div>

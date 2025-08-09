@@ -4,10 +4,10 @@ interface BadgeDotProps extends React.HTMLAttributes<HTMLSpanElement> {
   status?: 'active' | 'inactive' | 'warning' | 'error'
 }
 
-export function BadgeDot({ 
-  status = 'active', 
+export function BadgeDot({
+  status = 'active',
   className,
-  ...props 
+  ...props
 }: BadgeDotProps) {
   return (
     <span

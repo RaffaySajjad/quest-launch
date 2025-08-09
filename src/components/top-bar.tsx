@@ -16,13 +16,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { CommandDialog } from '@/components/command-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Search, Building2 } from 'lucide-react'
+import { Search, Building2, Menu } from 'lucide-react'
 
 interface TopBarProps {
   workspace?: string
+  onMenuClick?: () => void
 }
 
-export function TopBar({ workspace = 'Acme Corp' }: TopBarProps) {
+export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
   const [commandOpen, setCommandOpen] = React.useState(false)
   const router = useRouter()
 
@@ -40,16 +41,27 @@ export function TopBar({ workspace = 'Acme Corp' }: TopBarProps) {
 
   return (
     <>
-      <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
+      <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          onClick={onMenuClick}
+        >
+          <Menu className="h-5 w-5" />
+          <span className="sr-only">Toggle menu</span>
+        </Button>
+
         <div className="flex flex-1 items-center gap-4">
           <Button
             variant="outline"
-            className="relative h-9 w-64 justify-start text-sm text-muted-foreground"
+            className="relative h-9 w-full justify-start text-sm text-muted-foreground sm:w-64"
             onClick={() => setCommandOpen(true)}
           >
             <Search className="mr-2 h-4 w-4" />
-            Search...
-            <Kbd className="absolute right-2 top-2">⌘K</Kbd>
+            <span className="hidden sm:inline">Search...</span>
+            <span className="sm:hidden">Search</span>
+            <Kbd className="absolute right-2 top-2 hidden sm:flex">⌘K</Kbd>
           </Button>
         </div>
 

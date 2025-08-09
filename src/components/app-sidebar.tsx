@@ -6,7 +6,12 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipProvider,
+} from '@/components/ui/tooltip'
 import { motion } from 'framer-motion'
 import {
   Home,
@@ -61,37 +66,44 @@ const sidebarItems = [
 interface AppSidebarProps {
   isCollapsed: boolean
   onCollapse: (collapsed: boolean) => void
+  isMobile?: boolean
 }
 
-export function AppSidebar({ isCollapsed, onCollapse }: AppSidebarProps) {
+export function AppSidebar({
+  isCollapsed,
+  onCollapse,
+  isMobile = false,
+}: AppSidebarProps) {
   const pathname = usePathname()
 
   return (
     <TooltipProvider delayDuration={0}>
       <motion.aside
         initial={false}
-        animate={{ width: isCollapsed ? 64 : 240 }}
+        animate={{ width: isMobile ? 240 : isCollapsed ? 64 : 240 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         className="relative flex h-full flex-col border-r bg-card"
       >
         <div className="flex h-14 items-center justify-between px-4">
-          {!isCollapsed && (
+          {(!isCollapsed || isMobile) && (
             <h2 className="text-lg font-semibold">Fun Marketing</h2>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onCollapse(!isCollapsed)}
-            className="h-8 w-8"
-          >
-            {isCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
-          </Button>
+          {!isMobile && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onCollapse(!isCollapsed)}
+              className="h-8 w-8"
+            >
+              {isCollapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
+              )}
+            </Button>
+          )}
         </div>
-        
+
         <ScrollArea className="flex-1 px-3">
           <div className="space-y-1 py-2">
             {sidebarItems.map((item) => {
@@ -110,11 +122,14 @@ export function AppSidebar({ isCollapsed, onCollapse }: AppSidebarProps) {
                       )}
                     >
                       <item.icon className="h-4 w-4 flex-shrink-0" />
-                      {!isCollapsed && <span>{item.title}</span>}
+                      {(!isCollapsed || isMobile) && <span>{item.title}</span>}
                     </Link>
                   </TooltipTrigger>
                   {isCollapsed && (
-                    <TooltipContent side="right" className="flex items-center gap-4">
+                    <TooltipContent
+                      side="right"
+                      className="flex items-center gap-4"
+                    >
                       <span>{item.title}</span>
                     </TooltipContent>
                   )}

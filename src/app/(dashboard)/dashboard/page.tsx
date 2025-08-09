@@ -9,10 +9,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { SkeletonBlock } from '@/components/ui/skeleton-block'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { 
-  TrendingUp, 
-  Users, 
-  Target, 
+import {
+  TrendingUp,
+  Users,
+  Target,
   Sparkles,
   Plus,
   Puzzle,
@@ -20,9 +20,19 @@ import {
   Trophy,
   CheckCircle,
   Clock,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react'
-import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import {
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts'
 import React from 'react'
 
 // Mock data for charts
@@ -91,14 +101,14 @@ const container = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.1,
+    },
+  },
 }
 
 const item = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 }
+  show: { opacity: 1, y: 0 },
 }
 
 export default function DashboardPage() {
@@ -127,18 +137,21 @@ export default function DashboardPage() {
       </motion.div>
 
       {/* Key Metrics */}
-      <motion.div variants={item} className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <motion.div
+        variants={item}
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+      >
         <MetricCard
           title="Campaigns Active"
-          value={isLoading ? <SkeletonBlock lines={1} /> : "12"}
+          value={isLoading ? <SkeletonBlock lines={1} /> : '12'}
           change={{ value: 15, label: 'vs last month' }}
           chart={
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={engagementData}>
-                <Line 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="hsl(var(--primary))" 
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="hsl(var(--primary))"
                   strokeWidth={2}
                   dot={false}
                 />
@@ -146,36 +159,36 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           }
         />
-        
+
         <MetricCard
           title="Engagement Rate"
-          value={isLoading ? <SkeletonBlock lines={1} /> : "84%"}
+          value={isLoading ? <SkeletonBlock lines={1} /> : '84%'}
           change={{ value: 8, label: 'increase' }}
           chart={
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={engagementData}>
-                <Area 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="hsl(var(--primary))" 
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="hsl(var(--primary))"
                   fill="hsl(var(--primary) / 0.2)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           }
         />
-        
+
         <MetricCard
           title="Activation Uplift"
-          value={isLoading ? <SkeletonBlock lines={1} /> : "+32%"}
+          value={isLoading ? <SkeletonBlock lines={1} /> : '+32%'}
           change={{ value: 12, label: 'improvement' }}
           chart={
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={activationData}>
-                <Line 
-                  type="monotone" 
-                  dataKey="rate" 
-                  stroke="hsl(var(--primary))" 
+                <Line
+                  type="monotone"
+                  dataKey="rate"
+                  stroke="hsl(var(--primary))"
                   strokeWidth={2}
                   dot={false}
                 />
@@ -183,18 +196,18 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           }
         />
-        
+
         <MetricCard
           title="Referrals This Week"
-          value={isLoading ? <SkeletonBlock lines={1} /> : "234"}
+          value={isLoading ? <SkeletonBlock lines={1} /> : '234'}
           change={{ value: 23, label: 'growth' }}
           chart={
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={engagementData}>
-                <Area 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="hsl(var(--primary))" 
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="hsl(var(--primary))"
                   fill="hsl(var(--primary) / 0.2)"
                 />
               </AreaChart>
@@ -228,16 +241,22 @@ export default function DashboardPage() {
                   >
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={`/avatar-${activity.id}.png`} />
-                      <AvatarFallback className="text-xs">{activity.avatar}</AvatarFallback>
+                      <AvatarFallback className="text-xs">
+                        {activity.avatar}
+                      </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 space-y-1">
                       <p className="text-sm">
                         <span className="font-medium">{activity.user}</span>{' '}
-                        <span className="text-muted-foreground">{activity.action}</span>{' '}
+                        <span className="text-muted-foreground">
+                          {activity.action}
+                        </span>{' '}
                         <span className="font-medium">{activity.target}</span>
                       </p>
                       <div className="flex items-center gap-2">
-                        <p className="text-xs text-muted-foreground">{activity.time}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {activity.time}
+                        </p>
                         {activity.xp && (
                           <Badge variant="secondary" className="text-xs">
                             +{activity.xp} XP
@@ -266,8 +285,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-3">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="h-auto justify-start gap-3 p-4"
                   onClick={() => router.push('/campaigns/new')}
                 >
@@ -276,12 +295,14 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-left">
                     <div className="font-medium">New Campaign</div>
-                    <div className="text-xs text-muted-foreground">Create a quest-based campaign</div>
+                    <div className="text-xs text-muted-foreground">
+                      Create a quest-based campaign
+                    </div>
                   </div>
                 </Button>
-                
-                <Button 
-                  variant="outline" 
+
+                <Button
+                  variant="outline"
                   className="h-auto justify-start gap-3 p-4"
                   onClick={() => router.push('/widgets/new')}
                 >
@@ -290,12 +311,14 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-left">
                     <div className="font-medium">Create Widget</div>
-                    <div className="text-xs text-muted-foreground">Build an interactive challenge</div>
+                    <div className="text-xs text-muted-foreground">
+                      Build an interactive challenge
+                    </div>
                   </div>
                 </Button>
-                
-                <Button 
-                  variant="outline" 
+
+                <Button
+                  variant="outline"
                   className="h-auto justify-start gap-3 p-4"
                   onClick={() => router.push('/playbooks')}
                 >
@@ -304,7 +327,9 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-left">
                     <div className="font-medium">Browse Playbooks</div>
-                    <div className="text-xs text-muted-foreground">Use pre-built templates</div>
+                    <div className="text-xs text-muted-foreground">
+                      Use pre-built templates
+                    </div>
                   </div>
                 </Button>
               </div>

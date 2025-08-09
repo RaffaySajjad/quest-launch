@@ -13,10 +13,18 @@ interface DenseTableProps extends React.HTMLAttributes<HTMLDivElement> {
   rows: Array<Array<React.ReactNode>>
 }
 
-export function DenseTable({ headers, rows, className, ...props }: DenseTableProps) {
+export function DenseTable({
+  headers,
+  rows,
+  className,
+  ...props
+}: DenseTableProps) {
   return (
-    <div className={cn('rounded-md border', className)} {...props}>
-      <Table>
+    <div
+      className={cn('overflow-x-auto rounded-md border', className)}
+      {...props}
+    >
+      <Table className="min-w-full">
         <TableHeader>
           <TableRow>
             {headers.map((header, index) => (
