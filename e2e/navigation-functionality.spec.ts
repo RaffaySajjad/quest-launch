@@ -17,6 +17,7 @@ test('navigation functionality works correctly', async ({ page }) => {
   await expect(page.locator('a[href="/dashboard"]')).toBeVisible()
   await expect(page.locator('a[href="/campaigns"]')).toBeVisible()
   await expect(page.locator('a[href="/playbooks"]')).toBeVisible()
+  await expect(page.locator('a[href="/content"]')).toBeVisible()
   await expect(page.locator('a[href="/widgets"]')).toBeVisible()
   await expect(page.locator('a[href="/referrals"]')).toBeVisible()
   await expect(page.locator('a[href="/analytics"]')).toBeVisible()
@@ -28,6 +29,9 @@ test('navigation functionality works correctly', async ({ page }) => {
 
   await page.click('a[href="/playbooks"]')
   await expect(page.locator('h1')).toContainText('Playbooks')
+
+  await page.click('a[href="/content"]')
+  await expect(page.locator('h1')).toContainText('Content')
 
   await page.click('a[href="/widgets"]')
   await expect(page.locator('h1')).toContainText('Widgets')

@@ -269,6 +269,7 @@ export default function PlaybooksPage() {
     >
       {/* Header */}
       <motion.div variants={item}>
+        <h1 className="mb-2 text-3xl font-bold">Playbooks</h1>
         <SectionHeader
           title="Playbooks Library"
           description="Curated templates that auto-generate quests & content ideas"
@@ -299,8 +300,8 @@ export default function PlaybooksPage() {
             onHoverStart={() => setHoveredCard(playbook.id)}
             onHoverEnd={() => setHoveredCard(null)}
           >
-            <Card 
-              className="group cursor-pointer overflow-hidden hover:shadow-lg transition-all duration-200"
+            <Card
+              className="group cursor-pointer overflow-hidden transition-all duration-200 hover:shadow-lg"
               onClick={() => handlePlaybookClick(playbook)}
             >
               {/* Cover */}
@@ -309,7 +310,7 @@ export default function PlaybooksPage() {
                 <div className="absolute inset-0 flex items-center justify-center">
                   <BookOpen className="h-12 w-12 text-primary/30" />
                 </div>
-                
+
                 {/* Quick peek on hover */}
                 <AnimatePresence>
                   {hoveredCard === playbook.id && (
@@ -317,22 +318,24 @@ export default function PlaybooksPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute inset-0 bg-background/95 backdrop-blur-sm p-4 flex items-center justify-center"
+                      className="absolute inset-0 flex items-center justify-center bg-background/95 p-4 backdrop-blur-sm"
                     >
-                      <div className="text-center space-y-2">
-                        <Play className="h-8 w-8 mx-auto text-primary" />
+                      <div className="space-y-2 text-center">
+                        <Play className="mx-auto h-8 w-8 text-primary" />
                         <p className="text-sm font-medium">Quick Preview</p>
-                        <p className="text-xs text-muted-foreground">Click to see details</p>
+                        <p className="text-xs text-muted-foreground">
+                          Click to see details
+                        </p>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 {/* Difficulty Badge */}
-                <Badge 
-                  variant="outline" 
+                <Badge
+                  variant="outline"
                   className={cn(
-                    'absolute top-3 right-3',
+                    'absolute right-3 top-3',
                     difficultyConfig[playbook.difficulty].className
                   )}
                 >
@@ -342,7 +345,7 @@ export default function PlaybooksPage() {
 
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">{playbook.title}</CardTitle>
-                <CardDescription className="text-sm line-clamp-2">
+                <CardDescription className="line-clamp-2 text-sm">
                   {playbook.description}
                 </CardDescription>
               </CardHeader>
@@ -370,7 +373,7 @@ export default function PlaybooksPage() {
                     <Clock className="h-3.5 w-3.5" />
                     <span>{playbook.estimatedTime}</span>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -386,13 +389,15 @@ export default function PlaybooksPage() {
               <SheetHeader>
                 <div className="flex items-start justify-between">
                   <div className="space-y-1.5">
-                    <SheetTitle className="text-2xl">{selectedPlaybook.title}</SheetTitle>
+                    <SheetTitle className="text-2xl">
+                      {selectedPlaybook.title}
+                    </SheetTitle>
                     <SheetDescription className="text-base">
                       {selectedPlaybook.description}
                     </SheetDescription>
                   </div>
-                  <Badge 
-                    variant="outline" 
+                  <Badge
+                    variant="outline"
                     className={cn(
                       'ml-4',
                       difficultyConfig[selectedPlaybook.difficulty].className
@@ -407,34 +412,44 @@ export default function PlaybooksPage() {
                 <div className="space-y-6 pr-4">
                   {/* Included Quests */}
                   <div>
-                    <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                       <Target className="h-4 w-4" />
                       Included Quests ({selectedPlaybook.questCount})
                     </h3>
                     <div className="space-y-2">
-                      {selectedPlaybook.previewContent.quests.map((quest, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="flex items-start gap-3 p-3 rounded-lg border bg-card"
-                        >
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-medium">
-                            {index + 1}
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-sm">{quest.title}</h4>
-                            <p className="text-xs text-muted-foreground mt-0.5">{quest.description}</p>
-                          </div>
-                          <Badge variant="secondary" className="text-xs">
-                            {quest.xp} XP
-                          </Badge>
-                        </motion.div>
-                      ))}
-                      {selectedPlaybook.questCount > selectedPlaybook.previewContent.quests.length && (
-                        <p className="text-sm text-muted-foreground text-center py-2">
-                          + {selectedPlaybook.questCount - selectedPlaybook.previewContent.quests.length} more quests
+                      {selectedPlaybook.previewContent.quests.map(
+                        (quest, index) => (
+                          <motion.div
+                            key={index}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="flex items-start gap-3 rounded-lg border bg-card p-3"
+                          >
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
+                              {index + 1}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="text-sm font-medium">
+                                {quest.title}
+                              </h4>
+                              <p className="mt-0.5 text-xs text-muted-foreground">
+                                {quest.description}
+                              </p>
+                            </div>
+                            <Badge variant="secondary" className="text-xs">
+                              {quest.xp} XP
+                            </Badge>
+                          </motion.div>
+                        )
+                      )}
+                      {selectedPlaybook.questCount >
+                        selectedPlaybook.previewContent.quests.length && (
+                        <p className="py-2 text-center text-sm text-muted-foreground">
+                          +{' '}
+                          {selectedPlaybook.questCount -
+                            selectedPlaybook.previewContent.quests.length}{' '}
+                          more quests
                         </p>
                       )}
                     </div>
@@ -444,23 +459,25 @@ export default function PlaybooksPage() {
 
                   {/* Copy Blocks */}
                   <div>
-                    <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                       <FileText className="h-4 w-4" />
                       Copy Blocks ({selectedPlaybook.copyBlockCount})
                     </h3>
                     <div className="space-y-2">
-                      {selectedPlaybook.previewContent.copyBlocks.map((block, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="flex items-center gap-2 p-2 rounded-lg border bg-muted/50"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span className="text-sm">{block}</span>
-                        </motion.div>
-                      ))}
+                      {selectedPlaybook.previewContent.copyBlocks.map(
+                        (block, index) => (
+                          <motion.div
+                            key={index}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="flex items-center gap-2 rounded-lg border bg-muted/50 p-2"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="text-sm">{block}</span>
+                          </motion.div>
+                        )
+                      )}
                     </div>
                   </div>
 
@@ -468,42 +485,48 @@ export default function PlaybooksPage() {
 
                   {/* Widgets */}
                   <div>
-                    <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                       <Puzzle className="h-4 w-4" />
                       Widgets Used ({selectedPlaybook.widgetCount})
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
-                      {selectedPlaybook.previewContent.widgets.map((widget, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="p-3 rounded-lg border bg-card text-center"
-                        >
-                          <Puzzle className="h-6 w-6 mx-auto mb-1 text-primary/60" />
-                          <p className="text-xs font-medium">{widget}</p>
-                        </motion.div>
-                      ))}
+                      {selectedPlaybook.previewContent.widgets.map(
+                        (widget, index) => (
+                          <motion.div
+                            key={index}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="rounded-lg border bg-card p-3 text-center"
+                          >
+                            <Puzzle className="mx-auto mb-1 h-6 w-6 text-primary/60" />
+                            <p className="text-xs font-medium">{widget}</p>
+                          </motion.div>
+                        )
+                      )}
                     </div>
                   </div>
 
                   <Separator />
 
                   {/* Time Estimate */}
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                  <div className="flex items-center justify-between rounded-lg bg-muted/50 p-4">
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">Estimated Time</span>
+                      <span className="text-sm font-medium">
+                        Estimated Time
+                      </span>
                     </div>
-                    <span className="text-sm">{selectedPlaybook.estimatedTime}</span>
+                    <span className="text-sm">
+                      {selectedPlaybook.estimatedTime}
+                    </span>
                   </div>
                 </div>
               </ScrollArea>
 
               {/* Action Button */}
               <div className="mt-6">
-                <Button 
+                <Button
                   onClick={handleUsePlaybook}
                   className="w-full"
                   size="lg"

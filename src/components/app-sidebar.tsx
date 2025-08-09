@@ -23,6 +23,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  PenTool,
 } from 'lucide-react'
 
 const sidebarItems = [
@@ -40,6 +41,11 @@ const sidebarItems = [
     title: 'Playbooks',
     icon: BookOpen,
     href: '/playbooks',
+  },
+  {
+    title: 'Content',
+    icon: PenTool,
+    href: '/content',
   },
   {
     title: 'Widgets',
