@@ -8,6 +8,7 @@ import { Chip } from '@/components/ui/chip'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Calendar, Trophy, MoreHorizontal, Clock } from 'lucide-react'
+import { cardHover, getMotionSafeVariants } from '@/lib/motion'
 import {
   DropdownMenu,
   DropdownMenuContent,

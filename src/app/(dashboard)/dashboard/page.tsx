@@ -10,6 +10,13 @@ import { SkeletonBlock } from '@/components/ui/skeleton-block'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import {
+  staggerContainer,
+  staggerItem,
+  cardHover,
+  getMotionSafeVariants,
+} from '@/lib/motion'
+import { useDemoStore } from '@/lib/store'
+import {
   TrendingUp,
   Users,
   Target,
@@ -96,24 +103,10 @@ const recentActivity = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
-}
-
 export default function DashboardPage() {
   const [isLoading, setIsLoading] = React.useState(true)
   const router = useRouter()
+  const { activityEvents, quests, campaigns, users } = useDemoStore()
 
   React.useEffect(() => {
     // Simulate data loading
@@ -123,13 +116,13 @@ export default function DashboardPage() {
 
   return (
     <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
+      variants={getMotionSafeVariants(staggerContainer)}
+      initial="initial"
+      animate="animate"
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={item}>
+      <motion.div variants={getMotionSafeVariants(staggerItem)}>
         <h1 className="text-3xl font-bold">Dashboard</h1>
         <p className="mt-1 text-muted-foreground">
           Track your marketing gamification performance at a glance
@@ -138,7 +131,7 @@ export default function DashboardPage() {
 
       {/* Key Metrics */}
       <motion.div
-        variants={item}
+        variants={getMotionSafeVariants(staggerItem)}
         className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
       >
         <MetricCard
@@ -218,7 +211,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Recent Activity */}
-        <motion.div variants={item}>
+        <motion.div variants={staggerItem}>
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
@@ -278,7 +271,7 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Quick Actions */}
-        <motion.div variants={item}>
+        <motion.div variants={staggerItem}>
           <Card className="h-full">
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>

@@ -22,6 +22,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { motion, AnimatePresence } from 'framer-motion'
+import { staggerContainer, staggerItem } from '@/lib/motion'
 import {
   Search,
   Clock,
@@ -359,7 +360,7 @@ export default function PlaybooksPage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={item}>
+      <motion.div variants={staggerItem}>
         <h1 className="mb-2 text-3xl font-bold">Playbooks</h1>
         <SectionHeader
           title="Playbooks Library"
@@ -386,7 +387,7 @@ export default function PlaybooksPage() {
         {filteredPlaybooks.map((playbook) => (
           <motion.div
             key={playbook.id}
-            variants={item}
+            variants={staggerItem}
             whileHover={{ y: -4 }}
             onHoverStart={() => setHoveredCard(playbook.id)}
             onHoverEnd={() => setHoveredCard(null)}

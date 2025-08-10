@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/breadcrumb'
 import { usePathname } from 'next/navigation'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { motion, AnimatePresence } from 'framer-motion'
+import { pageTransition, getMotionSafeVariants } from '@/lib/motion'
 
 export default function DashboardLayout({
   children,
@@ -84,7 +86,18 @@ export default function DashboardLayout({
         )}
 
         <main className="flex-1 overflow-y-auto bg-background">
-          <div className="h-full p-4 sm:p-6">{children}</div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={pathname}
+              variants={getMotionSafeVariants(pageTransition)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="h-full p-4 sm:p-6"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

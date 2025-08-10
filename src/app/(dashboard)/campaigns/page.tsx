@@ -19,7 +19,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Search, Users, LayoutGrid, List } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
-import confetti from 'canvas-confetti'
+import { triggerQuestConfetti } from '@/lib/confetti'
+import { staggerContainer, staggerItem, getMotionSafeVariants } from '@/lib/motion'
 
 // Mock data
 const mockQuests: Quest[] = [
@@ -155,15 +156,12 @@ export default function CampaignsPage() {
 
     // Trigger confetti if quest is marked as done
     if (newStatus === 'done') {
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-      })
+      triggerQuestConfetti()
 
+      const quest = quests.find(q => q.id === questId)
       toast({
         title: 'Quest Completed! 🎉',
-        description: '+500 XP earned',
+        description: `${quest?.title} marked as done. +${quest?.xp || 500} XP earned!`,
       })
     }
   }
@@ -177,9 +175,14 @@ export default function CampaignsPage() {
   }
 
   return (
-    <div className="flex h-full flex-col space-y-6">
+    <motion.div 
+      className="flex h-full flex-col space-y-6"
+      variants={getMotionSafeVariants(staggerContainer)}
+      initial="initial"
+      animate="animate"
+    >
       {/* Header */}
-      <div>
+      <motion.div variants={getMotionSafeVariants(staggerItem)}>
         <h1 className="mb-2 text-3xl font-bold">Campaigns</h1>
         <SectionHeader
           title="Product Launch Q4"
@@ -191,10 +194,13 @@ export default function CampaignsPage() {
             </Button>
           }
         />
-      </div>
+      </motion.div>
 
       {/* Toolbar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <motion.div 
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        variants={getMotionSafeVariants(staggerItem)}
+      >
         <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -232,10 +238,13 @@ export default function CampaignsPage() {
           <Users className="mr-2 h-4 w-4" />
           {showLeaderboard ? 'Hide' : 'Show'} Leaderboard
         </Button>
-      </div>
+      </motion.div>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col gap-6 overflow-hidden lg:flex-row">
+      <motion.div 
+        className="flex flex-1 flex-col gap-6 overflow-hidden lg:flex-row"
+        variants={getMotionSafeVariants(staggerItem)}
+      >
         <div className="min-h-[400px] flex-1 overflow-x-auto lg:min-h-0">
           {viewMode === 'board' ? (
             <KanbanBoard
@@ -268,7 +277,7 @@ export default function CampaignsPage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
       {/* Create Quest Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
@@ -282,6 +291,6 @@ export default function CampaignsPage() {
           {/* Form would go here */}
         </DialogContent>
       </Dialog>
-    </div>
+    </motion.div>
   )
 }

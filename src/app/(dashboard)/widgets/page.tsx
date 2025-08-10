@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/select'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
+import { triggerWidgetConfetti } from '@/lib/confetti'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
@@ -360,9 +361,10 @@ export function MyWidget() {
   }
 
   const onSubmit = (data: WidgetFormData) => {
+    triggerWidgetConfetti()
     toast({
-      title: 'Widget saved!',
-      description: 'Your widget configuration has been saved.',
+      title: 'Widget published! 🚀',
+      description: 'Your widget is now live and ready to embed.',
     })
     setEmbedModalOpen(true)
   }

@@ -9,6 +9,8 @@ import { QuestCard, type Quest } from '@/components/quest-card'
 import { cn } from '@/lib/utils'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus } from 'lucide-react'
+import { triggerQuestConfetti } from '@/lib/confetti'
+import { toast } from '@/hooks/use-toast'
 
 export interface KanbanColumn {
   id: Quest['status']
@@ -56,6 +58,15 @@ export function KanbanBoard({
     e.preventDefault()
     if (draggedQuest && draggedQuest.status !== columnId) {
       onQuestMove?.(draggedQuest.id, columnId)
+      
+      // Trigger confetti and toast if moved to Done column
+      if (columnId === 'done') {
+        triggerQuestConfetti()
+        toast({
+          title: 'Quest Completed! 🎉',
+          description: `${draggedQuest.title} has been marked as done. +${draggedQuest.xp} XP earned!`,
+        })
+      }
     }
     setDraggedQuest(null)
     setDragOverColumn(null)
