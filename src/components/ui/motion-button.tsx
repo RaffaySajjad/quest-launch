@@ -38,7 +38,7 @@ const buttonVariants = cva(
 )
 
 export interface MotionButtonProps
-  extends Omit<HTMLMotionProps<"button">, "ref">,
+  extends Omit<HTMLMotionProps<'button'>, 'ref'>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
 }
@@ -47,15 +47,15 @@ const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProps>(
   ({ className, variant, size, asChild = false, disabled, ...props }, ref) => {
     const Comp = asChild ? motion(Slot) : motion.button
     const variants = !disabled ? getMotionSafeVariants(buttonPress) : {}
-    
+
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         variants={variants}
         initial="initial"
-        whileHover={!disabled ? "hover" : undefined}
-        whileTap={!disabled ? "tap" : undefined}
+        whileHover={!disabled ? 'hover' : undefined}
+        whileTap={!disabled ? 'tap' : undefined}
         disabled={disabled}
         {...props}
       />

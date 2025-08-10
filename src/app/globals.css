@@ -119,7 +119,7 @@
     --foreground: 0 0% 0%;
     --background: 0 0% 100%;
   }
-  
+
   .dark {
     --foreground: 0 0% 100%;
     --background: 0 0% 0%;

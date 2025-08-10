@@ -20,7 +20,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Search, Users, LayoutGrid, List } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { triggerQuestConfetti } from '@/lib/confetti'
-import { staggerContainer, staggerItem, getMotionSafeVariants } from '@/lib/motion'
+import {
+  staggerContainer,
+  staggerItem,
+  getMotionSafeVariants,
+} from '@/lib/motion'
 
 // Mock data
 const mockQuests: Quest[] = [
@@ -158,7 +162,7 @@ export default function CampaignsPage() {
     if (newStatus === 'done') {
       triggerQuestConfetti()
 
-      const quest = quests.find(q => q.id === questId)
+      const quest = quests.find((q) => q.id === questId)
       toast({
         title: 'Quest Completed! 🎉',
         description: `${quest?.title} marked as done. +${quest?.xp || 500} XP earned!`,
@@ -175,7 +179,7 @@ export default function CampaignsPage() {
   }
 
   return (
-    <motion.div 
+    <motion.div
       className="flex h-full flex-col space-y-6"
       variants={getMotionSafeVariants(staggerContainer)}
       initial="initial"
@@ -197,7 +201,7 @@ export default function CampaignsPage() {
       </motion.div>
 
       {/* Toolbar */}
-      <motion.div 
+      <motion.div
         className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
         variants={getMotionSafeVariants(staggerItem)}
       >
@@ -241,7 +245,7 @@ export default function CampaignsPage() {
       </motion.div>
 
       {/* Main Content */}
-      <motion.div 
+      <motion.div
         className="flex flex-1 flex-col gap-6 overflow-hidden lg:flex-row"
         variants={getMotionSafeVariants(staggerItem)}
       >

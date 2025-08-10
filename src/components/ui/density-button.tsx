@@ -62,19 +62,19 @@ export interface DensityButtonProps
 }
 
 const DensityButton = React.forwardRef<HTMLButtonElement, DensityButtonProps>(
-  ({ className, variant, size = 'default', asChild = false, ...props }, ref) => {
+  (
+    { className, variant, size = 'default', asChild = false, ...props },
+    ref
+  ) => {
     const { density } = useDensity()
     const Comp = asChild ? Slot : 'button'
-    
-    const sizeClass = densityButtonVariants[density][size]
-    
+
+    const sizeClass =
+      density && size ? densityButtonVariants[density]?.[size] : ''
+
     return (
       <Comp
-        className={cn(
-          buttonVariants({ variant, size }),
-          sizeClass,
-          className
-        )}
+        className={cn(buttonVariants({ variant, size }), sizeClass, className)}
         ref={ref}
         {...props}
       />

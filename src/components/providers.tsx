@@ -12,9 +12,7 @@ export function ThemeProvider({
   return (
     <NextThemesProvider {...props}>
       <DensityProvider>
-        <LiveAnnouncer>
-          {children}
-        </LiveAnnouncer>
+        <LiveAnnouncer>{children}</LiveAnnouncer>
       </DensityProvider>
     </NextThemesProvider>
   )

@@ -67,7 +67,11 @@ export interface Playbook {
 
 export interface ActivityEvent {
   id: string
-  type: 'quest_completed' | 'widget_published' | 'campaign_created' | 'playbook_used'
+  type:
+    | 'quest_completed'
+    | 'widget_published'
+    | 'campaign_created'
+    | 'playbook_used'
   userId: string
   title: string
   description: string
@@ -83,24 +87,24 @@ interface DemoStore {
   widgets: Widget[]
   playbooks: Playbook[]
   activityEvents: ActivityEvent[]
-  
+
   // Actions
   addQuest: (quest: Omit<Quest, 'id' | 'createdAt'>) => void
   updateQuest: (id: string, updates: Partial<Quest>) => void
   deleteQuest: (id: string) => void
   moveQuest: (id: string, newStatus: Quest['status']) => void
-  
+
   addCampaign: (campaign: Omit<Campaign, 'id' | 'createdAt'>) => void
   updateCampaign: (id: string, updates: Partial<Campaign>) => void
   deleteCampaign: (id: string) => void
-  
+
   addWidget: (widget: Omit<Widget, 'id' | 'createdAt'>) => void
   updateWidget: (id: string, updates: Partial<Widget>) => void
   deleteWidget: (id: string) => void
   publishWidget: (id: string) => void
-  
+
   addActivityEvent: (event: Omit<ActivityEvent, 'id'>) => void
-  
+
   // Reset demo data
   resetDemoData: () => void
 }
@@ -114,23 +118,23 @@ const generateDemoData = () => {
       email: 'sarah@acme.com',
       avatar: '👩‍💼',
       role: 'Admin',
-      xp: 2850
+      xp: 2850,
     },
     {
-      id: '2', 
+      id: '2',
       name: 'Marcus Rodriguez',
       email: 'marcus@acme.com',
       avatar: '👨‍💻',
       role: 'Editor',
-      xp: 2240
+      xp: 2240,
     },
     {
       id: '3',
       name: 'Emily Johnson',
       email: 'emily@acme.com',
       avatar: '👩‍🎨',
-      role: 'Editor', 
-      xp: 1890
+      role: 'Editor',
+      xp: 1890,
     },
     {
       id: '4',
@@ -138,8 +142,8 @@ const generateDemoData = () => {
       email: 'david@acme.com',
       avatar: '👨‍📊',
       role: 'Viewer',
-      xp: 1650
-    }
+      xp: 1650,
+    },
   ]
 
   const campaigns: Campaign[] = [
@@ -152,7 +156,7 @@ const generateDemoData = () => {
       endDate: '2024-03-31',
       color: '#3b82f6',
       description: 'Transform your product launch into an engaging team quest',
-      createdAt: '2024-01-01T00:00:00Z'
+      createdAt: '2024-01-01T00:00:00Z',
     },
     {
       id: '2',
@@ -163,7 +167,7 @@ const generateDemoData = () => {
       endDate: '2024-04-30',
       color: '#10b981',
       description: 'Gamify feature adoption with interactive challenges',
-      createdAt: '2024-02-01T00:00:00Z'
+      createdAt: '2024-02-01T00:00:00Z',
     },
     {
       id: '3',
@@ -174,8 +178,8 @@ const generateDemoData = () => {
       endDate: '2024-02-15',
       color: '#f59e0b',
       description: 'Incentivize customer referrals with rewards',
-      createdAt: '2024-01-15T00:00:00Z'
-    }
+      createdAt: '2024-01-15T00:00:00Z',
+    },
   ]
 
   const quests: Quest[] = [
@@ -349,15 +353,15 @@ const generateDemoData = () => {
       theme: {
         primaryColor: '#3b82f6',
         cornerRadius: 12,
-        density: 'comfortable'
+        density: 'comfortable',
       },
       settings: {
         title: 'Join the Launch Challenge!',
         description: 'Complete tasks and earn rewards',
-        reward: '20% discount'
+        reward: '20% discount',
       },
       createdAt: '2024-01-15T00:00:00Z',
-      publishedAt: '2024-01-20T00:00:00Z'
+      publishedAt: '2024-01-20T00:00:00Z',
     },
     {
       id: '2',
@@ -367,7 +371,7 @@ const generateDemoData = () => {
       theme: {
         primaryColor: '#10b981',
         cornerRadius: 8,
-        density: 'compact'
+        density: 'compact',
       },
       settings: {
         title: 'Refer & Earn',
@@ -375,49 +379,52 @@ const generateDemoData = () => {
         tiers: [
           { referrals: 1, reward: '$10 credit' },
           { referrals: 5, reward: '$50 credit' },
-          { referrals: 10, reward: '$120 credit' }
-        ]
+          { referrals: 10, reward: '$120 credit' },
+        ],
       },
-      createdAt: '2024-02-01T00:00:00Z'
-    }
+      createdAt: '2024-02-01T00:00:00Z',
+    },
   ]
 
   const playbooks: Playbook[] = [
     {
       id: '1',
       name: 'SaaS Product Launch',
-      description: 'Complete playbook for launching a new SaaS product with gamified marketing',
+      description:
+        'Complete playbook for launching a new SaaS product with gamified marketing',
       category: 'Launch',
       difficulty: 'Intermediate',
       estimatedTime: '4-6 weeks',
       cover: '🚀',
       questTemplates: 12,
       contentBlocks: 8,
-      widgets: 3
+      widgets: 3,
     },
     {
       id: '2',
       name: 'Feature Adoption Campaign',
-      description: 'Drive adoption of new features through interactive challenges',
+      description:
+        'Drive adoption of new features through interactive challenges',
       category: 'Feature',
       difficulty: 'Beginner',
       estimatedTime: '2-3 weeks',
       cover: '⚡',
       questTemplates: 6,
       contentBlocks: 4,
-      widgets: 2
+      widgets: 2,
     },
     {
       id: '3',
       name: 'Referral Program Setup',
-      description: 'Build and launch a successful referral program with tiered rewards',
+      description:
+        'Build and launch a successful referral program with tiered rewards',
       category: 'Referral',
       difficulty: 'Advanced',
       estimatedTime: '3-4 weeks',
       cover: '🎯',
       questTemplates: 10,
       contentBlocks: 6,
-      widgets: 4
+      widgets: 4,
     },
     {
       id: '4',
@@ -429,8 +436,8 @@ const generateDemoData = () => {
       cover: '📝',
       questTemplates: 15,
       contentBlocks: 12,
-      widgets: 2
-    }
+      widgets: 2,
+    },
   ]
 
   const activityEvents: ActivityEvent[] = [
@@ -441,7 +448,7 @@ const generateDemoData = () => {
       title: 'Sarah Chen completed a quest',
       description: 'Write product announcement copy',
       timestamp: '2024-02-12T14:30:00Z',
-      metadata: { questId: '2', xpEarned: 100 }
+      metadata: { questId: '2', xpEarned: 100 },
     },
     {
       id: '2',
@@ -450,7 +457,7 @@ const generateDemoData = () => {
       title: 'Marcus Rodriguez published a widget',
       description: 'Product Launch Challenge widget is now live',
       timestamp: '2024-02-11T10:15:00Z',
-      metadata: { widgetId: '1' }
+      metadata: { widgetId: '1' },
     },
     {
       id: '3',
@@ -459,7 +466,7 @@ const generateDemoData = () => {
       title: 'Marcus Rodriguez completed a quest',
       description: 'Set up analytics tracking',
       timestamp: '2024-02-10T16:45:00Z',
-      metadata: { questId: '3', xpEarned: 120 }
+      metadata: { questId: '3', xpEarned: 120 },
     },
     {
       id: '4',
@@ -468,7 +475,7 @@ const generateDemoData = () => {
       title: 'Sarah Chen created a campaign',
       description: 'Feature Adoption Drive campaign launched',
       timestamp: '2024-02-01T09:00:00Z',
-      metadata: { campaignId: '2' }
+      metadata: { campaignId: '2' },
     },
     {
       id: '5',
@@ -477,8 +484,8 @@ const generateDemoData = () => {
       title: 'Emily Johnson used a playbook',
       description: 'Applied SaaS Product Launch playbook',
       timestamp: '2024-01-28T11:20:00Z',
-      metadata: { playbookId: '1' }
-    }
+      metadata: { playbookId: '1' },
+    },
   ]
 
   return {
@@ -487,7 +494,7 @@ const generateDemoData = () => {
     quests,
     widgets,
     playbooks,
-    activityEvents
+    activityEvents,
   }
 }
 
@@ -495,14 +502,14 @@ export const useDemoStore = create<DemoStore>()(
   persist(
     (set, get) => ({
       ...generateDemoData(),
-      
+
       addQuest: (quest) => {
         const newQuest: Quest = {
           ...quest,
           id: Math.random().toString(36).substr(2, 9),
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
         }
-        set((state) => ({ 
+        set((state) => ({
           quests: [...state.quests, newQuest],
           activityEvents: [
             {
@@ -511,61 +518,64 @@ export const useDemoStore = create<DemoStore>()(
               userId: quest.assigneeId,
               title: `Quest created: ${quest.title}`,
               description: quest.description,
-              timestamp: new Date().toISOString()
+              timestamp: new Date().toISOString(),
             },
-            ...state.activityEvents
-          ]
+            ...state.activityEvents,
+          ],
         }))
       },
-      
+
       updateQuest: (id, updates) => {
         set((state) => ({
           quests: state.quests.map((quest) =>
             quest.id === id ? { ...quest, ...updates } : quest
-          )
+          ),
         }))
       },
-      
+
       deleteQuest: (id) => {
         set((state) => ({
-          quests: state.quests.filter((quest) => quest.id !== id)
+          quests: state.quests.filter((quest) => quest.id !== id),
         }))
       },
-      
+
       moveQuest: (id, newStatus) => {
         set((state) => {
-          const quest = state.quests.find(q => q.id === id)
+          const quest = state.quests.find((q) => q.id === id)
           const updatedQuests = state.quests.map((q) =>
             q.id === id ? { ...q, status: newStatus } : q
           )
-          
-          const newEvents = newStatus === 'Done' && quest ? [
-            {
-              id: Math.random().toString(36).substr(2, 9),
-              type: 'quest_completed' as const,
-              userId: quest.assigneeId,
-              title: `${state.users.find(u => u.id === quest.assigneeId)?.name} completed a quest`,
-              description: quest.title,
-              timestamp: new Date().toISOString(),
-              metadata: { questId: id, xpEarned: quest.xp }
-            },
-            ...state.activityEvents
-          ] : state.activityEvents
-          
+
+          const newEvents =
+            newStatus === 'Done' && quest
+              ? [
+                  {
+                    id: Math.random().toString(36).substr(2, 9),
+                    type: 'quest_completed' as const,
+                    userId: quest.assigneeId,
+                    title: `${state.users.find((u) => u.id === quest.assigneeId)?.name} completed a quest`,
+                    description: quest.title,
+                    timestamp: new Date().toISOString(),
+                    metadata: { questId: id, xpEarned: quest.xp },
+                  },
+                  ...state.activityEvents,
+                ]
+              : state.activityEvents
+
           return {
             quests: updatedQuests,
-            activityEvents: newEvents
+            activityEvents: newEvents,
           }
         })
       },
-      
+
       addCampaign: (campaign) => {
         const newCampaign: Campaign = {
           ...campaign,
           id: Math.random().toString(36).substr(2, 9),
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
         }
-        set((state) => ({ 
+        set((state) => ({
           campaigns: [...state.campaigns, newCampaign],
           activityEvents: [
             {
@@ -575,87 +585,95 @@ export const useDemoStore = create<DemoStore>()(
               title: `Campaign created: ${campaign.name}`,
               description: campaign.description,
               timestamp: new Date().toISOString(),
-              metadata: { campaignId: newCampaign.id }
+              metadata: { campaignId: newCampaign.id },
             },
-            ...state.activityEvents
-          ]
+            ...state.activityEvents,
+          ],
         }))
       },
-      
+
       updateCampaign: (id, updates) => {
         set((state) => ({
           campaigns: state.campaigns.map((campaign) =>
             campaign.id === id ? { ...campaign, ...updates } : campaign
-          )
+          ),
         }))
       },
-      
+
       deleteCampaign: (id) => {
         set((state) => ({
           campaigns: state.campaigns.filter((campaign) => campaign.id !== id),
-          quests: state.quests.filter((quest) => quest.campaignId !== id)
+          quests: state.quests.filter((quest) => quest.campaignId !== id),
         }))
       },
-      
+
       addWidget: (widget) => {
         const newWidget: Widget = {
           ...widget,
           id: Math.random().toString(36).substr(2, 9),
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
         }
         set((state) => ({ widgets: [...state.widgets, newWidget] }))
       },
-      
+
       updateWidget: (id, updates) => {
         set((state) => ({
           widgets: state.widgets.map((widget) =>
             widget.id === id ? { ...widget, ...updates } : widget
-          )
+          ),
         }))
       },
-      
+
       deleteWidget: (id) => {
         set((state) => ({
-          widgets: state.widgets.filter((widget) => widget.id !== id)
+          widgets: state.widgets.filter((widget) => widget.id !== id),
         }))
       },
-      
+
       publishWidget: (id) => {
         set((state) => {
-          const widget = state.widgets.find(w => w.id === id)
+          const widget = state.widgets.find((w) => w.id === id)
           return {
             widgets: state.widgets.map((w) =>
-              w.id === id ? { ...w, status: 'Published' as const, publishedAt: new Date().toISOString() } : w
+              w.id === id
+                ? {
+                    ...w,
+                    status: 'Published' as const,
+                    publishedAt: new Date().toISOString(),
+                  }
+                : w
             ),
-            activityEvents: widget ? [
-              {
-                id: Math.random().toString(36).substr(2, 9),
-                type: 'widget_published',
-                userId: '1', // Default to first user
-                title: `Widget published: ${widget.name}`,
-                description: `${widget.name} widget is now live`,
-                timestamp: new Date().toISOString(),
-                metadata: { widgetId: id }
-              },
-              ...state.activityEvents
-            ] : state.activityEvents
+            activityEvents: widget
+              ? [
+                  {
+                    id: Math.random().toString(36).substr(2, 9),
+                    type: 'widget_published',
+                    userId: '1', // Default to first user
+                    title: `Widget published: ${widget.name}`,
+                    description: `${widget.name} widget is now live`,
+                    timestamp: new Date().toISOString(),
+                    metadata: { widgetId: id },
+                  },
+                  ...state.activityEvents,
+                ]
+              : state.activityEvents,
           }
         })
       },
-      
+
       addActivityEvent: (event) => {
         const newEvent: ActivityEvent = {
           ...event,
-          id: Math.random().toString(36).substr(2, 9)
+          id: Math.random().toString(36).substr(2, 9),
         }
-        set((state) => ({ 
-          activityEvents: [newEvent, ...state.activityEvents] 
+        set((state) => ({
+          activityEvents: [newEvent, ...state.activityEvents],
         }))
       },
-      
+
       resetDemoData: () => {
         set(generateDemoData())
-      }
+      },
     }),
     {
       name: 'fun-marketing-demo-store',

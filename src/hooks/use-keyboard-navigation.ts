@@ -54,7 +54,16 @@ export function useKeyboardNavigation({
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onEscape, onEnter, onArrowUp, onArrowDown, onArrowLeft, onArrowRight, onTab, isActive])
+  }, [
+    onEscape,
+    onEnter,
+    onArrowUp,
+    onArrowDown,
+    onArrowLeft,
+    onArrowRight,
+    onTab,
+    isActive,
+  ])
 }
 
 // Focus trap hook for modals and dialogs
@@ -68,9 +77,11 @@ export function useFocusTrap(isActive = true) {
     const focusableElements = container.querySelectorAll(
       'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
     )
-    
+
     const firstFocusable = focusableElements[0] as HTMLElement
-    const lastFocusable = focusableElements[focusableElements.length - 1] as HTMLElement
+    const lastFocusable = focusableElements[
+      focusableElements.length - 1
+    ] as HTMLElement
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return

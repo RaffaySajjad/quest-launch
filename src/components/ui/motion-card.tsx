@@ -5,7 +5,7 @@ import { motion, HTMLMotionProps } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { cardHover, getMotionSafeVariants } from '@/lib/motion'
 
-export interface MotionCardProps extends Omit<HTMLMotionProps<"div">, "ref"> {
+export interface MotionCardProps extends Omit<HTMLMotionProps<'div'>, 'ref'> {
   hoverable?: boolean
   children?: React.ReactNode
 }
@@ -13,14 +13,14 @@ export interface MotionCardProps extends Omit<HTMLMotionProps<"div">, "ref"> {
 const MotionCard = React.forwardRef<HTMLDivElement, MotionCardProps>(
   ({ className, hoverable = true, children, ...props }, ref) => {
     const variants = hoverable ? getMotionSafeVariants(cardHover) : {}
-    
+
     return (
       <motion.div
         ref={ref}
         variants={variants}
         initial="initial"
-        whileHover={hoverable ? "hover" : undefined}
-        whileTap={hoverable ? "tap" : undefined}
+        whileHover={hoverable ? 'hover' : undefined}
+        whileTap={hoverable ? 'tap' : undefined}
         className={cn(
           'rounded-xl border bg-card text-card-foreground shadow',
           className

@@ -35,7 +35,11 @@ export function DensityProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     // Apply density classes to document root
     const root = document.documentElement
-    root.classList.remove('density-compact', 'density-comfortable', 'density-spacious')
+    root.classList.remove(
+      'density-compact',
+      'density-comfortable',
+      'density-spacious'
+    )
     root.classList.add(`density-${density}`)
   }, [density])
 

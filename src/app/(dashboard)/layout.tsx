@@ -39,71 +39,74 @@ export default function DashboardLayout({
       <SkipNav />
       <div className="flex h-screen overflow-hidden">
         {/* Desktop Sidebar */}
-      <div className="hidden lg:block">
-        <AppSidebar
-          isCollapsed={sidebarCollapsed}
-          onCollapse={setSidebarCollapsed}
-        />
-      </div>
-
-      {/* Mobile Sidebar */}
-      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
-        <SheetContent side="left" className="w-[240px] p-0">
+        <div className="hidden lg:block">
           <AppSidebar
-            isCollapsed={false}
-            onCollapse={() => setMobileSidebarOpen(false)}
-            isMobile
+            isCollapsed={sidebarCollapsed}
+            onCollapse={setSidebarCollapsed}
           />
-        </SheetContent>
-      </Sheet>
+        </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <TopBar onMenuClick={() => setMobileSidebarOpen(true)} />
+        {/* Mobile Sidebar */}
+        <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+          <SheetContent side="left" className="w-[240px] p-0">
+            <AppSidebar
+              isCollapsed={false}
+              onCollapse={() => setMobileSidebarOpen(false)}
+              isMobile
+            />
+          </SheetContent>
+        </Sheet>
 
-        {breadcrumbs.length > 0 && (
-          <div className="overflow-x-auto border-b px-4 py-2 sm:px-6">
-            <Breadcrumb>
-              <BreadcrumbList className="flex-nowrap">
-                {breadcrumbs.map((crumb, index) => (
-                  <React.Fragment key={crumb.href}>
-                    {index > 0 && <BreadcrumbSeparator />}
-                    <BreadcrumbItem>
-                      {crumb.isLast ? (
-                        <BreadcrumbPage className="max-w-[150px] truncate">
-                          {crumb.label}
-                        </BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink
-                          href={crumb.href}
-                          className="max-w-[150px] truncate"
-                        >
-                          {crumb.label}
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                  </React.Fragment>
-                ))}
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
-        )}
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <TopBar onMenuClick={() => setMobileSidebarOpen(true)} />
 
-        <main id="main-content" className="flex-1 overflow-y-auto bg-background">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              variants={getMotionSafeVariants(pageTransition)}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="h-full p-4 sm:p-6"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+          {breadcrumbs.length > 0 && (
+            <div className="overflow-x-auto border-b px-4 py-2 sm:px-6">
+              <Breadcrumb>
+                <BreadcrumbList className="flex-nowrap">
+                  {breadcrumbs.map((crumb, index) => (
+                    <React.Fragment key={crumb.href}>
+                      {index > 0 && <BreadcrumbSeparator />}
+                      <BreadcrumbItem>
+                        {crumb.isLast ? (
+                          <BreadcrumbPage className="max-w-[150px] truncate">
+                            {crumb.label}
+                          </BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink
+                            href={crumb.href}
+                            className="max-w-[150px] truncate"
+                          >
+                            {crumb.label}
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                    </React.Fragment>
+                  ))}
+                </BreadcrumbList>
+              </Breadcrumb>
+            </div>
+          )}
+
+          <main
+            id="main-content"
+            className="flex-1 overflow-y-auto bg-background"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={pathname}
+                variants={getMotionSafeVariants(pageTransition)}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="h-full p-4 sm:p-6"
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
       </div>
-    </div>
     </>
   )
 }

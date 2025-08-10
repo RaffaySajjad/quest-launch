@@ -8,17 +8,22 @@ const AnnouncerContext = React.createContext<{
 
 export function LiveAnnouncer({ children }: { children: React.ReactNode }) {
   const [announcement, setAnnouncement] = React.useState('')
-  const [priority, setPriority] = React.useState<'polite' | 'assertive'>('polite')
+  const [priority, setPriority] = React.useState<'polite' | 'assertive'>(
+    'polite'
+  )
 
-  const announce = React.useCallback((message: string, priority: 'polite' | 'assertive' = 'polite') => {
-    setPriority(priority)
-    setAnnouncement(message)
-    
-    // Clear the announcement after a short delay to allow for repeated announcements
-    setTimeout(() => {
-      setAnnouncement('')
-    }, 100)
-  }, [])
+  const announce = React.useCallback(
+    (message: string, priority: 'polite' | 'assertive' = 'polite') => {
+      setPriority(priority)
+      setAnnouncement(message)
+
+      // Clear the announcement after a short delay to allow for repeated announcements
+      setTimeout(() => {
+        setAnnouncement('')
+      }, 100)
+    },
+    []
+  )
 
   return (
     <AnnouncerContext.Provider value={{ announce }}>

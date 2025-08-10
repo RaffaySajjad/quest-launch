@@ -58,7 +58,7 @@ export function KanbanBoard({
     e.preventDefault()
     if (draggedQuest && draggedQuest.status !== columnId) {
       onQuestMove?.(draggedQuest.id, columnId)
-      
+
       // Trigger confetti and toast if moved to Done column
       if (columnId === 'done') {
         triggerQuestConfetti()

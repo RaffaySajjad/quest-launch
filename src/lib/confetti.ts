@@ -24,7 +24,7 @@ export const triggerQuestConfetti = () => {
       ...defaults,
       particleCount,
       origin: { x: 0.5, y: 0.5 },
-      colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899']
+      colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
     })
 
     // Burst from sides
@@ -32,13 +32,13 @@ export const triggerQuestConfetti = () => {
       ...defaults,
       particleCount,
       origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-      colors: ['#3b82f6', '#10b981', '#f59e0b']
+      colors: ['#3b82f6', '#10b981', '#f59e0b'],
     })
     confetti({
       ...defaults,
       particleCount,
       origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-      colors: ['#8b5cf6', '#ec4899', '#f59e0b']
+      colors: ['#8b5cf6', '#ec4899', '#f59e0b'],
     })
   }, 250)
 }
@@ -49,7 +49,7 @@ export const triggerWidgetConfetti = () => {
     particleCount: 100,
     spread: 70,
     origin: { y: 0.6 },
-    colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899']
+    colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
   })
 }
 
@@ -58,7 +58,7 @@ export const triggerCampaignConfetti = () => {
   const count = 200
   const defaults = {
     origin: { y: 0.7 },
-    zIndex: 10000
+    zIndex: 10000,
   }
 
   const fire = (particleRatio: number, opts: any) => {
@@ -66,7 +66,7 @@ export const triggerCampaignConfetti = () => {
       ...defaults,
       ...opts,
       particleCount: Math.floor(count * particleRatio),
-      colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
+      colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'],
     })
   }
 
@@ -80,13 +80,13 @@ export const triggerCampaignConfetti = () => {
   fire(0.35, {
     spread: 100,
     decay: 0.91,
-    scalar: 0.8
+    scalar: 0.8,
   })
   fire(0.1, {
     spread: 120,
     startVelocity: 25,
     decay: 0.92,
-    scalar: 1.2
+    scalar: 1.2,
   })
   fire(0.1, {
     spread: 120,
@@ -107,7 +107,7 @@ export const triggerMilestoneConfetti = () => {
       spread: 55,
       origin: { x: 0 },
       colors: colors,
-      zIndex: 10000
+      zIndex: 10000,
     })
     confetti({
       particleCount: 5,
@@ -115,11 +115,11 @@ export const triggerMilestoneConfetti = () => {
       spread: 55,
       origin: { x: 1 },
       colors: colors,
-      zIndex: 10000
+      zIndex: 10000,
     })
 
     if (Date.now() < animationEnd) {
       requestAnimationFrame(frame)
     }
-  }())
+  })()
 }
