@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 const tourSteps = [
   {
     id: 'welcome',
-    title: 'Welcome to Fun Marketing! 🎉',
+    title: 'Welcome to QuestLaunch! 🎉',
     description: 'Transform your marketing into an engaging game. Let\'s take a quick tour to get you started.',
     icon: Sparkles,
     target: null,
@@ -63,7 +63,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
 
   React.useEffect(() => {
     // Check if user has seen the tour
-    const seen = localStorage.getItem('funmarketing-tour-seen')
+    const seen = localStorage.getItem('questlaunch-tour-seen')
     if (!seen) {
       // Delay tour start for better UX
       const timer = setTimeout(() => {
@@ -101,14 +101,14 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   }
 
   const handleComplete = () => {
-    localStorage.setItem('funmarketing-tour-seen', 'true')
+    localStorage.setItem('questlaunch-tour-seen', 'true')
     setIsOpen(false)
     setHasSeenTour(true)
     onComplete?.()
   }
 
   const handleSkip = () => {
-    localStorage.setItem('funmarketing-tour-seen', 'true')
+    localStorage.setItem('questlaunch-tour-seen', 'true')
     setIsOpen(false)
     setHasSeenTour(true)
   }
@@ -203,7 +203,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
 // Tour restart button for settings or help menu
 export function TourRestartButton() {
   const handleRestart = () => {
-    localStorage.removeItem('funmarketing-tour-seen')
+    localStorage.removeItem('questlaunch-tour-seen')
     window.location.reload()
   }
 

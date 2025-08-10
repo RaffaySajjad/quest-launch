@@ -15,7 +15,7 @@ const changelogEntries = [
     date: 'January 10, 2025',
     badge: 'Major Release',
     icon: Rocket,
-    title: 'Fun Marketing Platform Launch! 🎉',
+    title: 'QuestLaunch Platform Launch! 🎉',
     description: 'Transform your marketing into an engaging game that your team will love.',
     highlights: [
       {
@@ -103,7 +103,7 @@ export default function ChangelogPage() {
       <div className="space-y-6">
         <SectionHeader
           title="Changelog"
-          description="See what's new in Fun Marketing"
+          description="See what's new in QuestLaunch"
         />
 
         <div className="space-y-8">

@@ -28,7 +28,7 @@ export default function Home() {
           </Badge>
 
           <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
-            Fun Marketing
+            QuestLaunch
           </h1>
 
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">

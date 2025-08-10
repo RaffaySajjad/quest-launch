@@ -18,7 +18,7 @@ export const useDensityStore = create<DensityStore>()(
       setDensity: (density) => set({ density }),
     }),
     {
-      name: 'fun-marketing-density',
+      name: 'quest-launch-density',
     }
   )
 )

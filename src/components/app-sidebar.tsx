@@ -100,7 +100,7 @@ export function AppSidebar({
       >
         <div className="flex h-14 items-center justify-between px-4">
           {(!isCollapsed || isMobile) && (
-            <h2 className="text-lg font-semibold">Fun Marketing</h2>
+            <h2 className="text-lg font-semibold">QuestLaunch</h2>
           )}
           {!isMobile && (
             <Button

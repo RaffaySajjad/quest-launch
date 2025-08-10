@@ -111,7 +111,7 @@ Ready to level up your marketing?
 [Start Your First Quest →]
 
 Best regards,
-The Fun Marketing Team
+The QuestLaunch Team
 
 P.S. Early adopters are seeing 250% increases in activation. Don't miss out!`,
   twitter: `🎮 Just launched Quest Mode!
@@ -208,7 +208,7 @@ We're excited to introduce **Quest Mode** - our biggest feature release yet! Que
 - [Video Tutorial →](https://fun.marketing/quest-tutorial)
 - [API Documentation →](https://api.fun.marketing/quests)
 
-Questions? Reach out to support@fun.marketing or join our [Discord community](https://discord.gg/funmarketing).`,
+Questions? Reach out to support@fun.marketing or join our [Discord community](https://discord.gg/questlaunch).`,
 }
 
 function calculateStats(content: string): ContentStats {

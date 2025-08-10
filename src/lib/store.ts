@@ -676,7 +676,7 @@ export const useDemoStore = create<DemoStore>()(
       },
     }),
     {
-      name: 'fun-marketing-demo-store',
+      name: 'quest-launch-demo-store',
       version: 1,
     }
   )

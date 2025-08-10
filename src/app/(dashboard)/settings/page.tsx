@@ -143,7 +143,7 @@ const integrations: Integration[] = [
   {
     id: 'api',
     name: 'API Access',
-    description: 'Programmatic access to Fun Marketing data',
+    description: 'Programmatic access to QuestLaunch data',
     icon: Code,
     status: 'connected',
     category: 'developer',
@@ -742,7 +742,7 @@ export default function SettingsPage() {
                 <AlertTitle>API Documentation</AlertTitle>
                 <AlertDescription className="space-y-2">
                   <p>
-                    Learn how to integrate Fun Marketing with your applications.
+                    Learn how to integrate QuestLaunch with your applications.
                   </p>
                   <Button variant="link" className="h-auto p-0">
                     View API Documentation

@@ -6,6 +6,6 @@ describe('Basic test setup', () => {
   })
 
   it('should handle string operations', () => {
-    expect('Fun Marketing').toContain('Marketing')
+    expect('QuestLaunch').toContain('Quest')
   })
 })

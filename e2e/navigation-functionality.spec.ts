@@ -8,7 +8,7 @@ test('navigation functionality works correctly', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   // Check homepage loads
-  await expect(page.locator('h1')).toContainText('Fun Marketing')
+  await expect(page.locator('h1')).toContainText('QuestLaunch')
 
   // Navigate to dashboard
   await page.goto('/dashboard')
@@ -17,7 +17,7 @@ test('navigation functionality works correctly', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   // Check sidebar is visible (need to wait for it to render)
-  await expect(page.locator('text=Fun Marketing')).toBeVisible({
+  await expect(page.locator('text=QuestLaunch')).toBeVisible({
     timeout: 10000,
   }) // Sidebar title
 

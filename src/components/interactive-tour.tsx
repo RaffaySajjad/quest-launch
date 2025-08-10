@@ -31,7 +31,7 @@ interface TourStep {
 const tourSteps: TourStep[] = [
   {
     id: 'welcome',
-    title: 'Welcome to Fun Marketing! 🎉',
+    title: 'Welcome to QuestLaunch! 🎉',
     description: 'Let\'s explore how to transform your marketing into an engaging game. Click Next to begin your tour.',
     icon: Sparkles,
     path: '/dashboard',
@@ -93,7 +93,7 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
 
   React.useEffect(() => {
     // Check if user has seen the tour
-    const seen = localStorage.getItem('funmarketing-interactive-tour-seen')
+    const seen = localStorage.getItem('questlaunch-interactive-tour-seen')
     if (!seen) {
       // Start tour after a short delay
       const timer = setTimeout(() => {
@@ -175,7 +175,7 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
       targetElement.classList.remove('tour-highlight-interactive')
     }
     
-    localStorage.setItem('funmarketing-interactive-tour-seen', 'true')
+    localStorage.setItem('questlaunch-interactive-tour-seen', 'true')
     setIsActive(false)
     setIsPopoverOpen(false)
     setHasSeenTour(true)
@@ -186,7 +186,7 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
       targetElement.classList.remove('tour-highlight-interactive')
     }
     
-    localStorage.setItem('funmarketing-interactive-tour-seen', 'true')
+    localStorage.setItem('questlaunch-interactive-tour-seen', 'true')
     setIsActive(false)
     setIsPopoverOpen(false)
     setHasSeenTour(true)
@@ -313,7 +313,7 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
 // Tour restart button for settings or help menu
 export function InteractiveTourRestartButton() {
   const handleRestart = () => {
-    localStorage.removeItem('funmarketing-interactive-tour-seen')
+    localStorage.removeItem('questlaunch-interactive-tour-seen')
     window.location.href = '/dashboard'
   }
 

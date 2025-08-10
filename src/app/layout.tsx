@@ -6,8 +6,8 @@ import { DemoBanner } from '@/components/demo-banner'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Fun Marketing',
-  description: 'Gamified marketing platform',
+  title: 'QuestLaunch',
+  description: 'Transform your marketing into an engaging game',
 }
 
 export default function RootLayout({

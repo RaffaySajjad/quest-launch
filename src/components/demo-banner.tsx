@@ -11,7 +11,7 @@ export function DemoBanner() {
   const [isMinimized, setIsMinimized] = React.useState(false)
 
   React.useEffect(() => {
-    const hidden = localStorage.getItem('funmarketing-demo-banner-hidden')
+    const hidden = localStorage.getItem('questlaunch-demo-banner-hidden')
     if (hidden === 'true') {
       setIsVisible(false)
     }
@@ -19,7 +19,7 @@ export function DemoBanner() {
 
   const handleDismiss = () => {
     setIsVisible(false)
-    localStorage.setItem('funmarketing-demo-banner-hidden', 'true')
+    localStorage.setItem('questlaunch-demo-banner-hidden', 'true')
   }
 
   const handleGenerateEmbed = () => {

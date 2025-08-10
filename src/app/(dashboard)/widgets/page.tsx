@@ -284,7 +284,7 @@ export default function WidgetsPage() {
   }
 
   const generateScriptEmbed = (data: WidgetFormData) => {
-    return `<!-- Fun Marketing Widget -->
+    return `<!-- QuestLaunch Widget -->
 <script>
   (function() {
     const config = ${JSON.stringify(
@@ -327,7 +327,7 @@ export default function WidgetsPage() {
   }
 
   const generateReactEmbed = (data: WidgetFormData) => {
-    return `import { FunWidget } from '@fun-marketing/react';
+    return `import { FunWidget } from '@quest-launch/react';
 
 export function MyWidget() {
   return (
@@ -938,7 +938,7 @@ export function MyWidget() {
                   <p className="text-sm text-muted-foreground">
                     Install the package with:{' '}
                     <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                      npm install @fun-marketing/react
+                      npm install @quest-launch/react
                     </code>
                   </p>
                 </div>
