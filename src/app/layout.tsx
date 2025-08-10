@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { ThemeProvider } from '@/components/providers'
+import { AuthProvider } from '@/lib/auth-context'
 import { DemoBanner } from '@/components/demo-banner'
 import './globals.css'
 
@@ -28,8 +29,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <DemoBanner />
-          {children}
+          <AuthProvider>
+            <DemoBanner />
+            {children}
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

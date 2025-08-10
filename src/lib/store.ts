@@ -103,6 +103,10 @@ interface DemoStore {
   deleteWidget: (id: string) => void
   publishWidget: (id: string) => void
 
+  addPlaybook: (playbook: Omit<Playbook, 'id'>) => void
+  updatePlaybook: (id: string, updates: Partial<Playbook>) => void
+  deletePlaybook: (id: string) => void
+
   addActivityEvent: (event: Omit<ActivityEvent, 'id'>) => void
 
   // Reset demo data
@@ -659,6 +663,28 @@ export const useDemoStore = create<DemoStore>()(
               : state.activityEvents,
           }
         })
+      },
+
+      addPlaybook: (playbook) => {
+        const newPlaybook: Playbook = {
+          ...playbook,
+          id: Math.random().toString(36).substr(2, 9),
+        }
+        set((state) => ({ playbooks: [...state.playbooks, newPlaybook] }))
+      },
+
+      updatePlaybook: (id, updates) => {
+        set((state) => ({
+          playbooks: state.playbooks.map((playbook) =>
+            playbook.id === id ? { ...playbook, ...updates } : playbook
+          ),
+        }))
+      },
+
+      deletePlaybook: (id) => {
+        set((state) => ({
+          playbooks: state.playbooks.filter((playbook) => playbook.id !== id),
+        }))
       },
 
       addActivityEvent: (event) => {

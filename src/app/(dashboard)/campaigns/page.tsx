@@ -1,14 +1,17 @@
 'use client'
 
 import * as React from 'react'
+import { useRouter } from 'next/navigation'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { KanbanBoard, type KanbanColumn } from '@/components/kanban-board'
 import { TeamLeaderboard, type TeamMember } from '@/components/team-leaderboard'
 import { QuestListView } from '@/components/quest-list-view'
-import { type Quest } from '@/components/quest-card'
+import { QuestEditForm } from '@/components/quest-edit-form'
+import { QuestCreateForm } from '@/components/quest-create-form'
+import { type Quest as QuestCardQuest } from '@/components/quest-card'
 import {
   Dialog,
   DialogContent,
@@ -16,63 +19,27 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Search, Users, LayoutGrid, List } from 'lucide-react'
+import { Plus, Search, Users, LayoutGrid, List, Target } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { triggerQuestConfetti } from '@/lib/confetti'
+import { useDemoStore, type Quest } from '@/lib/store'
 import {
   staggerContainer,
   staggerItem,
   getMotionSafeVariants,
 } from '@/lib/motion'
 
-// Mock data
-const mockQuests: Quest[] = [
-  {
-    id: '1',
-    title: 'Create landing page copy',
-    description:
-      'Write compelling copy for the new product launch landing page',
-    assignee: { name: 'Sarah Chen', initials: 'SC' },
-    xp: 300,
-    dueDate: 'Dec 15',
-    tags: ['copywriting', 'launch'],
-    status: 'in_progress',
-    priority: 'high',
-  },
-  {
-    id: '2',
-    title: 'Design social media campaign',
-    description: 'Create visuals and copy for Instagram and Twitter campaign',
-    assignee: { name: 'Alex Kim', initials: 'AK' },
-    xp: 500,
-    dueDate: 'Dec 18',
-    tags: ['social', 'design'],
-    status: 'backlog',
-    priority: 'medium',
-  },
-  {
-    id: '3',
-    title: 'Set up email automation',
-    description: 'Configure drip campaign for new user onboarding',
-    assignee: { name: 'Jordan Lee', initials: 'JL' },
-    xp: 400,
-    dueDate: 'Dec 20',
-    tags: ['email', 'automation'],
-    status: 'review',
-  },
-  {
-    id: '4',
-    title: 'Write blog post series',
-    description: 'Create 3-part blog series on product features',
-    assignee: { name: 'Maya Patel', initials: 'MP' },
-    xp: 600,
-    dueDate: 'Dec 22',
-    tags: ['content', 'blog'],
-    status: 'in_progress',
-    priority: 'medium',
-  },
-]
+// Mock team members for leaderboard (will be replaced with real data later)
 
 const mockTeamMembers: TeamMember[] = [
   {
@@ -118,51 +85,145 @@ const mockTeamMembers: TeamMember[] = [
 ]
 
 export default function CampaignsPage() {
-  const [quests, setQuests] = React.useState(mockQuests)
+  const router = useRouter()
+  const {
+    campaigns,
+    quests: allQuests,
+    users,
+    addQuest,
+    moveQuest,
+    updateQuest,
+    deleteQuest,
+  } = useDemoStore()
+  const [selectedCampaignId, setSelectedCampaignId] = React.useState<
+    string | null
+  >(null)
   const [searchQuery, setSearchQuery] = React.useState('')
   const [showLeaderboard, setShowLeaderboard] = React.useState(true)
   const [createModalOpen, setCreateModalOpen] = React.useState(false)
+  const [editingQuest, setEditingQuest] = React.useState<Quest | null>(null)
   const [viewMode, setViewMode] = React.useState<'board' | 'list'>('board')
+
+  // Select the first campaign by default or the most recent one
+  const selectedCampaign = React.useMemo(() => {
+    if (campaigns.length === 0) return null
+    if (selectedCampaignId) {
+      return campaigns.find((c) => c.id === selectedCampaignId) || campaigns[0]
+    }
+    return campaigns[0]
+  }, [campaigns, selectedCampaignId])
+
+  // Auto-select first campaign when campaigns are loaded
+  React.useEffect(() => {
+    if (campaigns.length > 0 && !selectedCampaignId) {
+      setSelectedCampaignId(campaigns[0].id)
+    }
+  }, [campaigns, selectedCampaignId])
+
+  // Filter quests for the selected campaign
+  const campaignQuests = React.useMemo(() => {
+    if (!selectedCampaign) return []
+    return allQuests.filter((quest) => quest.campaignId === selectedCampaign.id)
+  }, [allQuests, selectedCampaign])
+
+  // Transform store quests to quest-card format
+  const transformQuest = React.useCallback(
+    (quest: Quest): QuestCardQuest => {
+      const assignee = users.find((u) => u.id === quest.assigneeId)
+      return {
+        ...quest,
+        assignee: {
+          name: assignee?.name || 'Unassigned',
+          initials:
+            assignee?.name
+              .split(' ')
+              .map((n) => n[0])
+              .join('') || 'U',
+        },
+        status: quest.status
+          .toLowerCase()
+          .replace(' ', '_') as QuestCardQuest['status'],
+        priority: quest.priority.toLowerCase() as QuestCardQuest['priority'],
+      }
+    },
+    [users]
+  )
+
+  // Filter quests by search query
+  const filteredQuests = React.useMemo(() => {
+    const searchFiltered = !searchQuery
+      ? campaignQuests
+      : campaignQuests.filter(
+          (quest) =>
+            quest.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            quest.description
+              .toLowerCase()
+              .includes(searchQuery.toLowerCase()) ||
+            quest.tags.some((tag) =>
+              tag.toLowerCase().includes(searchQuery.toLowerCase())
+            )
+        )
+
+    return searchFiltered.map(transformQuest)
+  }, [campaignQuests, searchQuery, transformQuest])
 
   const columns: KanbanColumn[] = [
     {
       id: 'backlog',
       title: 'Backlog',
-      count: quests.filter((q) => q.status === 'backlog').length,
-      quests: quests.filter((q) => q.status === 'backlog'),
+      count: filteredQuests.filter((q) => q.status === 'backlog').length,
+      quests: filteredQuests.filter((q) => q.status === 'backlog'),
     },
     {
       id: 'in_progress',
       title: 'In Progress',
-      count: quests.filter((q) => q.status === 'in_progress').length,
-      quests: quests.filter((q) => q.status === 'in_progress'),
+      count: filteredQuests.filter((q) => q.status === 'in_progress').length,
+      quests: filteredQuests.filter((q) => q.status === 'in_progress'),
     },
     {
       id: 'review',
       title: 'Review',
-      count: quests.filter((q) => q.status === 'review').length,
-      quests: quests.filter((q) => q.status === 'review'),
+      count: filteredQuests.filter((q) => q.status === 'review').length,
+      quests: filteredQuests.filter((q) => q.status === 'review'),
     },
     {
       id: 'done',
       title: 'Done',
-      count: quests.filter((q) => q.status === 'done').length,
-      quests: quests.filter((q) => q.status === 'done'),
+      count: filteredQuests.filter((q) => q.status === 'done').length,
+      quests: filteredQuests.filter((q) => q.status === 'done'),
     },
   ]
 
-  const handleQuestMove = (questId: string, newStatus: Quest['status']) => {
-    setQuests((prev) =>
-      prev.map((quest) =>
-        quest.id === questId ? { ...quest, status: newStatus } : quest
-      )
-    )
+  // Transform quest card status to store status
+  const transformStatusToStore = (
+    status: QuestCardQuest['status']
+  ): Quest['status'] => {
+    switch (status) {
+      case 'backlog':
+        return 'Backlog'
+      case 'in_progress':
+        return 'In Progress'
+      case 'review':
+        return 'Review'
+      case 'done':
+        return 'Done'
+      default:
+        return 'Backlog'
+    }
+  }
+
+  const handleQuestMove = (
+    questId: string,
+    newStatus: QuestCardQuest['status']
+  ) => {
+    const storeStatus = transformStatusToStore(newStatus)
+    moveQuest(questId, storeStatus)
 
     // Trigger confetti if quest is marked as done
     if (newStatus === 'done') {
       triggerQuestConfetti()
 
-      const quest = quests.find((q) => q.id === questId)
+      const quest = allQuests.find((q) => q.id === questId)
       toast({
         title: 'Quest Completed! 🎉',
         description: `${quest?.title} marked as done. +${quest?.xp || 500} XP earned!`,
@@ -171,10 +232,27 @@ export default function CampaignsPage() {
   }
 
   const handleQuestDelete = (questId: string) => {
-    setQuests((prev) => prev.filter((quest) => quest.id !== questId))
+    deleteQuest(questId)
     toast({
       title: 'Quest deleted',
       description: 'The quest has been removed from the campaign',
+    })
+  }
+
+  const handleQuestEdit = (questCardQuest: QuestCardQuest) => {
+    // Find the original quest from store
+    const originalQuest = allQuests.find((q) => q.id === questCardQuest.id)
+    if (originalQuest) {
+      setEditingQuest(originalQuest)
+    }
+  }
+
+  const handleQuestCreate = (questData: Omit<Quest, 'id' | 'createdAt'>) => {
+    addQuest(questData)
+    setCreateModalOpen(false)
+    toast({
+      title: 'Quest created! 🎯',
+      description: `${questData.title} has been added to ${selectedCampaign?.name}.`,
     })
   }
 
@@ -187,112 +265,253 @@ export default function CampaignsPage() {
     >
       {/* Header */}
       <motion.div variants={getMotionSafeVariants(staggerItem)}>
-        <h1 className="mb-2 text-3xl font-bold">Campaigns</h1>
-        <SectionHeader
-          title="Product Launch Q4"
-          description="Transform your product launch into an engaging team quest"
-          action={
-            <Button onClick={() => setCreateModalOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Quest
-            </Button>
-          }
-        />
-      </motion.div>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Campaigns</h1>
+          <Button onClick={() => router.push('/campaigns/new')}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Campaign
+          </Button>
+        </div>
 
-      {/* Toolbar */}
-      <motion.div
-        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-        variants={getMotionSafeVariants(staggerItem)}
-      >
-        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search quests..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 sm:w-64"
-            />
+        {/* Campaign Selector */}
+        {campaigns.length > 0 ? (
+          <div className="mt-6">
+            <div className="flex items-center gap-4">
+              <Select
+                value={selectedCampaign?.id || ''}
+                onValueChange={setSelectedCampaignId}
+              >
+                <SelectTrigger className="w-80">
+                  <SelectValue placeholder="Select a campaign">
+                    {selectedCampaign && (
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: selectedCampaign.color }}
+                        />
+                        <div className="flex flex-col items-start">
+                          <span className="font-medium">
+                            {selectedCampaign.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {selectedCampaign.type} • {selectedCampaign.status}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {campaigns.map((campaign) => (
+                    <SelectItem key={campaign.id} value={campaign.id}>
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: campaign.color }}
+                        />
+                        <div className="flex flex-col items-start">
+                          <span className="font-medium">{campaign.name}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {campaign.type} • {campaign.status}
+                          </span>
+                        </div>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {selectedCampaign && (
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary">{selectedCampaign.type}</Badge>
+                  <Badge
+                    variant={
+                      selectedCampaign.status === 'Active'
+                        ? 'default'
+                        : 'secondary'
+                    }
+                  >
+                    {selectedCampaign.status}
+                  </Badge>
+                </div>
+              )}
+            </div>
+
+            {selectedCampaign && (
+              <div className="mt-4">
+                <SectionHeader
+                  title={selectedCampaign.name}
+                  description={selectedCampaign.description}
+                  action={
+                    <Button onClick={() => setCreateModalOpen(true)}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Quest
+                    </Button>
+                  }
+                />
+              </div>
+            )}
           </div>
+        ) : (
+          /* Empty State */
+          <Card className="mt-6">
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Target className="mb-4 h-12 w-12 text-muted-foreground" />
+              <h3 className="mb-2 text-lg font-semibold">No campaigns yet</h3>
+              <p className="mb-6 max-w-md text-center text-muted-foreground">
+                Create your first campaign to start organizing your marketing
+                quests and track team progress.
+              </p>
+              <Button onClick={() => router.push('/campaigns/new')}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create Your First Campaign
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </motion.div>
 
-          <Tabs
-            value={viewMode}
-            onValueChange={(v) => setViewMode(v as 'board' | 'list')}
-            className="w-auto"
+      {/* Quest Management - Only show when campaign is selected */}
+      {selectedCampaign && (
+        <>
+          {/* Toolbar */}
+          <motion.div
+            className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            variants={getMotionSafeVariants(staggerItem)}
           >
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="board" className="text-xs">
-                <LayoutGrid className="mr-1.5 h-3 w-3" />
-                Board
-              </TabsTrigger>
-              <TabsTrigger value="list" className="text-xs">
-                <List className="mr-1.5 h-3 w-3" />
-                List
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+            <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search quests..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-9 sm:w-64"
+                />
+              </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowLeaderboard(!showLeaderboard)}
-        >
-          <Users className="mr-2 h-4 w-4" />
-          {showLeaderboard ? 'Hide' : 'Show'} Leaderboard
-        </Button>
-      </motion.div>
+              <Tabs
+                value={viewMode}
+                onValueChange={(v) => setViewMode(v as 'board' | 'list')}
+                className="w-auto"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="board" className="text-xs">
+                    <LayoutGrid className="mr-1.5 h-3 w-3" />
+                    Board
+                  </TabsTrigger>
+                  <TabsTrigger value="list" className="text-xs">
+                    <List className="mr-1.5 h-3 w-3" />
+                    List
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
 
-      {/* Main Content */}
-      <motion.div
-        className="flex flex-1 flex-col gap-6 overflow-hidden lg:flex-row"
-        variants={getMotionSafeVariants(staggerItem)}
-      >
-        <div className="min-h-[400px] flex-1 overflow-x-auto lg:min-h-0">
-          {viewMode === 'board' ? (
-            <KanbanBoard
-              columns={columns}
-              onQuestMove={handleQuestMove}
-              onQuestEdit={(quest) => console.log('Edit quest:', quest)}
-              onQuestDelete={handleQuestDelete}
-              onAddQuest={(status) => console.log('Add quest to:', status)}
-            />
-          ) : (
-            <QuestListView
-              quests={quests}
-              onQuestMove={handleQuestMove}
-              onQuestEdit={(quest) => console.log('Edit quest:', quest)}
-              onQuestDelete={handleQuestDelete}
-            />
-          )}
-        </div>
-
-        <AnimatePresence>
-          {showLeaderboard && (
-            <motion.div
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="flex-shrink-0 lg:w-80"
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowLeaderboard(!showLeaderboard)}
             >
-              <TeamLeaderboard members={mockTeamMembers} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+              <Users className="mr-2 h-4 w-4" />
+              {showLeaderboard ? 'Hide' : 'Show'} Leaderboard
+            </Button>
+          </motion.div>
+
+          {/* Main Content */}
+          <motion.div
+            className="flex flex-1 flex-col gap-6 overflow-hidden lg:flex-row"
+            variants={getMotionSafeVariants(staggerItem)}
+          >
+            <div className="min-h-[400px] flex-1 overflow-x-auto lg:min-h-0">
+              {viewMode === 'board' ? (
+                <KanbanBoard
+                  columns={columns}
+                  onQuestMove={handleQuestMove}
+                  onQuestEdit={handleQuestEdit}
+                  onQuestDelete={handleQuestDelete}
+                  onAddQuest={(status) => {
+                    // Open create modal with the specific status pre-selected
+                    setCreateModalOpen(true)
+                    // TODO: Pass initial status to form
+                  }}
+                />
+              ) : (
+                <QuestListView
+                  quests={filteredQuests}
+                  onQuestMove={handleQuestMove}
+                  onQuestEdit={handleQuestEdit}
+                  onQuestDelete={handleQuestDelete}
+                />
+              )}
+            </div>
+
+            <AnimatePresence>
+              {showLeaderboard && (
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                  className="flex-shrink-0 lg:w-80"
+                >
+                  <TeamLeaderboard members={mockTeamMembers} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </>
+      )}
 
       {/* Create Quest Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create New Quest</DialogTitle>
             <DialogDescription>
               Add a new quest to your campaign and assign XP rewards
             </DialogDescription>
           </DialogHeader>
-          {/* Form would go here */}
+
+          {selectedCampaign && (
+            <QuestCreateForm
+              campaign={selectedCampaign}
+              users={users}
+              onSave={handleQuestCreate}
+              onCancel={() => setCreateModalOpen(false)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Quest Modal */}
+      <Dialog
+        open={!!editingQuest}
+        onOpenChange={(open) => !open && setEditingQuest(null)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Quest</DialogTitle>
+            <DialogDescription>
+              Update quest details, assignment, and progress
+            </DialogDescription>
+          </DialogHeader>
+
+          {editingQuest && (
+            <QuestEditForm
+              quest={editingQuest}
+              users={users}
+              onSave={(updates) => {
+                updateQuest(editingQuest.id, updates)
+                setEditingQuest(null)
+                toast({
+                  title: 'Quest updated',
+                  description: 'Changes have been saved successfully',
+                })
+              }}
+              onCancel={() => setEditingQuest(null)}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </motion.div>

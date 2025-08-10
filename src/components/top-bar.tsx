@@ -16,6 +16,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { CommandDialog } from '@/components/command-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { useAuth } from '@/lib/auth-context'
 import { Search, Building2, Menu } from 'lucide-react'
 
 interface TopBarProps {
@@ -26,6 +27,7 @@ interface TopBarProps {
 export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
   const [commandOpen, setCommandOpen] = React.useState(false)
   const router = useRouter()
+  const { user, logout } = useAuth()
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -89,17 +91,21 @@ export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="relative">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="/avatar.png" alt="User" />
-                  <AvatarFallback>JD</AvatarFallback>
+                  <AvatarImage src={user?.avatar} alt="User" />
+                  <AvatarFallback>
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">John Doe</p>
+                  <p className="text-sm font-medium leading-none">
+                    {user?.firstName} {user?.lastName}
+                  </p>
                   <p className="text-xs leading-none text-muted-foreground">
-                    john@acme.com
+                    {user?.email}
                   </p>
                 </div>
               </DropdownMenuLabel>
@@ -109,7 +115,7 @@ export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
               </DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Sign out</DropdownMenuItem>
+              <DropdownMenuItem onClick={logout}>Sign out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

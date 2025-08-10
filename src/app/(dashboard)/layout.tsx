@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { pageTransition, getMotionSafeVariants } from '@/lib/motion'
 import { SkipNav } from '@/components/skip-nav'
 import { InteractiveTour } from '@/components/interactive-tour'
+import { RequireAuth } from '@/lib/auth-context'
 
 export default function DashboardLayout({
   children,
@@ -36,7 +37,7 @@ export default function DashboardLayout({
   })
 
   return (
-    <>
+    <RequireAuth>
       <SkipNav />
       <div className="flex h-screen overflow-hidden">
         {/* Desktop Sidebar */}
@@ -109,6 +110,6 @@ export default function DashboardLayout({
         </div>
       </div>
       <InteractiveTour />
-    </>
+    </RequireAuth>
   )
 }
