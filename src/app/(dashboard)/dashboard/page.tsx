@@ -28,6 +28,11 @@ import {
   CheckCircle,
   Clock,
   ArrowRight,
+  BookOpen,
+  BarChart3,
+  Wand2,
+  PenTool,
+  Share2,
 } from 'lucide-react'
 import {
   LineChart,
@@ -99,141 +104,143 @@ const recentActivity = [
     avatar: 'MP',
     action: 'reached milestone',
     target: '50 referrals',
+    time: '2 hours ago',
+  },
+  {
+    id: 5,
+    type: 'playbook_used',
+    user: 'Tom Wilson',
+    avatar: 'TW',
+    action: 'used playbook',
+    target: '"Community Activation"',
     time: '3 hours ago',
   },
 ]
 
 export default function DashboardPage() {
-  const [isLoading, setIsLoading] = React.useState(true)
   const router = useRouter()
-  const { activityEvents, quests, campaigns, users } = useDemoStore()
+  const { campaigns, quests, widgets, users } = useDemoStore()
 
-  React.useEffect(() => {
-    // Simulate data loading
-    const timer = setTimeout(() => setIsLoading(false), 1000)
-    return () => clearTimeout(timer)
-  }, [])
+  // Calculate metrics
+  const activeCampaigns = campaigns.filter((c) => c.status === 'Active').length
+  const completedQuests = quests.filter((q) => q.status === 'DONE').length
+  const totalUsers = users.length
+  const engagementRate = 78 // Mock calculation
 
   return (
     <motion.div
       variants={getMotionSafeVariants(staggerContainer)}
-      initial="initial"
-      animate="animate"
-      className="space-y-6"
+      initial="hidden"
+      animate="show"
+      className="space-y-8"
     >
-      {/* Header */}
-      <motion.div variants={getMotionSafeVariants(staggerItem)} data-tour="dashboard-welcome">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="mt-1 text-muted-foreground">
-          Track your marketing gamification performance at a glance
-        </p>
-      </motion.div>
+      <SectionHeader
+        title="Dashboard"
+        description="Monitor your quest-based marketing campaigns and user engagement"
+      />
 
-      {/* Key Metrics */}
+      {/* Metrics Grid */}
       <motion.div
-        variants={getMotionSafeVariants(staggerItem)}
-        className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+        variants={staggerItem}
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
       >
         <MetricCard
-          title="Campaigns Active"
-          value={isLoading ? <SkeletonBlock lines={1} /> : '12'}
-          change={{ value: 15, label: 'vs last month' }}
-          chart={
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={engagementData}>
-                <Line
-                  type="monotone"
-                  dataKey="value"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          }
+          title="Active Campaigns"
+          value={activeCampaigns.toString()}
+          icon={Target}
+          trend={{ value: 12, isPositive: true }}
+          description="Running campaigns"
         />
-
+        <MetricCard
+          title="Completed Quests"
+          value={completedQuests.toString()}
+          icon={Trophy}
+          trend={{ value: 8, isPositive: true }}
+          description="This week"
+        />
+        <MetricCard
+          title="Total Users"
+          value={totalUsers.toString()}
+          icon={Users}
+          trend={{ value: 15, isPositive: true }}
+          description="Active participants"
+        />
         <MetricCard
           title="Engagement Rate"
-          value={isLoading ? <SkeletonBlock lines={1} /> : '84%'}
-          change={{ value: 8, label: 'increase' }}
-          chart={
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={engagementData}>
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="hsl(var(--primary))"
-                  fill="hsl(var(--primary) / 0.2)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          }
-        />
-
-        <MetricCard
-          title="Activation Uplift"
-          value={isLoading ? <SkeletonBlock lines={1} /> : '+32%'}
-          change={{ value: 12, label: 'improvement' }}
-          chart={
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={activationData}>
-                <Line
-                  type="monotone"
-                  dataKey="rate"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          }
-        />
-
-        <MetricCard
-          title="Referrals This Week"
-          value={isLoading ? <SkeletonBlock lines={1} /> : '234'}
-          change={{ value: 23, label: 'growth' }}
-          chart={
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={engagementData}>
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="hsl(var(--primary))"
-                  fill="hsl(var(--primary) / 0.2)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          }
+          value={`${engagementRate}%`}
+          icon={TrendingUp}
+          trend={{ value: 5, isPositive: true }}
+          description="7-day average"
         />
       </motion.div>
 
+      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Activity */}
+        {/* Engagement Chart */}
         <motion.div variants={staggerItem}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Weekly Engagement</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={engagementData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="day" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Activation Rate Chart */}
+        <motion.div variants={staggerItem}>
+          <Card>
+            <CardHeader>
+              <CardTitle>User Activation Rate</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={activationData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" />
+                  <YAxis />
+                  <Tooltip />
+                  <Area
+                    type="monotone"
+                    dataKey="rate"
+                    stroke="hsl(var(--primary))"
+                    fill="hsl(var(--primary))"
+                    fillOpacity={0.3}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+
+      {/* Bottom Grid */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Recent Activity */}
+        <motion.div variants={staggerItem} className="lg:col-span-2">
           <Card className="h-full">
             <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>Recent Activity</span>
-                <Button variant="ghost" size="sm">
-                  View All
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </CardTitle>
+              <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {recentActivity.map((activity, index) => (
-                  <motion.div
-                    key={activity.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-4"
-                  >
-                    <Avatar className="h-9 w-9">
-                      <AvatarImage src={`/avatar-${activity.id}.png`} />
+                {recentActivity.map((activity) => (
+                  <div key={activity.id} className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8">
                       <AvatarFallback className="text-xs">
                         {activity.avatar}
                       </AvatarFallback>
@@ -241,46 +248,40 @@ export default function DashboardPage() {
                     <div className="flex-1 space-y-1">
                       <p className="text-sm">
                         <span className="font-medium">{activity.user}</span>{' '}
-                        <span className="text-muted-foreground">
-                          {activity.action}
-                        </span>{' '}
+                        {activity.action}{' '}
                         <span className="font-medium">{activity.target}</span>
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <p className="text-xs text-muted-foreground">
-                          {activity.time}
-                        </p>
                         {activity.xp && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="ml-2">
                             +{activity.xp} XP
                           </Badge>
                         )}
-                      </div>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {activity.time}
+                      </p>
                     </div>
-                    {activity.type === 'quest_completed' && (
-                      <CheckCircle className="h-4 w-4 text-green-600" />
-                    )}
-                    {activity.type === 'referral_milestone' && (
-                      <Trophy className="h-4 w-4 text-yellow-600" />
-                    )}
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
-        {/* Quick Actions */}
+        {/* Enhanced Quick Actions */}
         <motion.div variants={staggerItem}>
           <Card className="h-full">
             <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5" />
+                Quick Actions
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3">
+                {/* Primary Actions */}
                 <Button
                   variant="outline"
-                  className="h-auto justify-start gap-3 p-4"
+                  className="h-auto justify-start gap-3 p-4 hover:border-primary/20 hover:bg-primary/5"
                   onClick={() => router.push('/campaigns/new')}
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
@@ -292,15 +293,16 @@ export default function DashboardPage() {
                       Create a quest-based campaign
                     </div>
                   </div>
+                  <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
 
                 <Button
                   variant="outline"
-                  className="h-auto justify-start gap-3 p-4"
+                  className="h-auto justify-start gap-3 p-4 hover:border-primary/20 hover:bg-primary/5"
                   onClick={() => router.push('/widgets/new')}
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <Puzzle className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
+                    <Puzzle className="h-5 w-5 text-purple-500" />
                   </div>
                   <div className="text-left">
                     <div className="font-medium">Create Widget</div>
@@ -308,23 +310,96 @@ export default function DashboardPage() {
                       Build an interactive challenge
                     </div>
                   </div>
+                  <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
 
                 <Button
                   variant="outline"
-                  className="h-auto justify-start gap-3 p-4"
-                  onClick={() => router.push('/playbooks')}
+                  className="h-auto justify-start gap-3 p-4 hover:border-primary/20 hover:bg-primary/5"
+                  onClick={() => router.push('/content')}
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <FileText className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10">
+                    <PenTool className="h-5 w-5 text-blue-500" />
                   </div>
                   <div className="text-left">
-                    <div className="font-medium">Browse Playbooks</div>
+                    <div className="font-medium">Content Studio</div>
                     <div className="text-xs text-muted-foreground">
-                      Use pre-built templates
+                      Generate AI-powered copy
                     </div>
                   </div>
+                  <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
+
+                {/* Secondary Actions Grid */}
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto flex-col gap-1 p-3"
+                    onClick={() => router.push('/playbooks')}
+                  >
+                    <BookOpen className="h-4 w-4 text-orange-500" />
+                    <span className="text-xs font-medium">Playbooks</span>
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto flex-col gap-1 p-3"
+                    onClick={() => router.push('/analytics')}
+                  >
+                    <BarChart3 className="h-4 w-4 text-green-500" />
+                    <span className="text-xs font-medium">Analytics</span>
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto flex-col gap-1 p-3"
+                    onClick={() => router.push('/referrals')}
+                  >
+                    <Share2 className="h-4 w-4 text-pink-500" />
+                    <span className="text-xs font-medium">Referrals</span>
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto flex-col gap-1 p-3"
+                    onClick={() => router.push('/widgets')}
+                  >
+                    <Wand2 className="h-4 w-4 text-indigo-500" />
+                    <span className="text-xs font-medium">Widgets</span>
+                  </Button>
+                </div>
+
+                {/* Quick Stats */}
+                <div className="mt-4 border-t pt-3">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <div className="text-lg font-bold text-primary">
+                        {activeCampaigns}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Active
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-green-600">
+                        {widgets.length}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Widgets
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-orange-600">
+                        {completedQuests}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Done</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
