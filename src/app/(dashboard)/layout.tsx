@@ -15,6 +15,7 @@ import { usePathname } from 'next/navigation'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { motion, AnimatePresence } from 'framer-motion'
 import { pageTransition, getMotionSafeVariants } from '@/lib/motion'
+import { SkipNav } from '@/components/skip-nav'
 
 export default function DashboardLayout({
   children,
@@ -34,8 +35,10 @@ export default function DashboardLayout({
   })
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      {/* Desktop Sidebar */}
+    <>
+      <SkipNav />
+      <div className="flex h-screen overflow-hidden">
+        {/* Desktop Sidebar */}
       <div className="hidden lg:block">
         <AppSidebar
           isCollapsed={sidebarCollapsed}
@@ -85,7 +88,7 @@ export default function DashboardLayout({
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto bg-background">
+        <main id="main-content" className="flex-1 overflow-y-auto bg-background">
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
@@ -101,5 +104,6 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+    </>
   )
 }

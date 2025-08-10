@@ -85,6 +85,8 @@ export function AppSidebar({
   return (
     <TooltipProvider delayDuration={0}>
       <motion.aside
+        role="navigation"
+        aria-label="Main navigation"
         initial={false}
         animate={{ width: isMobile ? 240 : isCollapsed ? 64 : 240 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
@@ -100,6 +102,7 @@ export function AppSidebar({
               size="icon"
               onClick={() => onCollapse(!isCollapsed)}
               className="h-8 w-8"
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? (
                 <ChevronRight className="h-4 w-4" />
@@ -119,6 +122,7 @@ export function AppSidebar({
                   <TooltipTrigger asChild>
                     <Link
                       href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
                       className={cn(
                         'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                         isActive

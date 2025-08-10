@@ -38,6 +38,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { motion } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
 import { useTheme } from 'next-themes'
+import { useDensity } from '@/lib/density-context'
 import {
   Building2,
   Palette,
@@ -173,11 +174,11 @@ const densityOptions = [
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
+  const { density, setDensity: setDensityContext } = useDensity()
   const [workspaceName, setWorkspaceName] = React.useState('Acme Corp')
   const [workspaceDomain, setWorkspaceDomain] = React.useState('acme')
   const [brandColor, setBrandColor] = React.useState('#3b82f6')
   const [font, setFont] = React.useState('geist')
-  const [density, setDensity] = React.useState('comfortable')
   const [logoUrl, setLogoUrl] = React.useState('')
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false)
   const [apiKeyVisible, setApiKeyVisible] = React.useState(false)
@@ -527,8 +528,8 @@ export default function SettingsPage() {
                 <h3 className="text-sm font-semibold">Density</h3>
                 <RadioGroup
                   value={density}
-                  onValueChange={(value) => {
-                    setDensity(value)
+                  onValueChange={(value: any) => {
+                    setDensityContext(value)
                     setHasChanges(true)
                   }}
                 >
