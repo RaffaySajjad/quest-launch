@@ -78,6 +78,7 @@ import {
   EyeOff,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TourRestartButton } from '@/components/onboarding-tour'
 
 // Integration status types
 type IntegrationStatus = 'connected' | 'disconnected' | 'error'
@@ -243,9 +244,12 @@ export default function SettingsPage() {
         title="Workspace Settings"
         description="Configure your workspace, appearance, and integrations"
         action={
-          <Button onClick={handleSaveChanges} disabled={!hasChanges}>
-            Save Changes
-          </Button>
+          <div className="flex gap-2">
+            <TourRestartButton />
+            <Button onClick={handleSaveChanges} disabled={!hasChanges}>
+              Save Changes
+            </Button>
+          </div>
         }
       />
 

@@ -16,6 +16,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { motion, AnimatePresence } from 'framer-motion'
 import { pageTransition, getMotionSafeVariants } from '@/lib/motion'
 import { SkipNav } from '@/components/skip-nav'
+import { OnboardingTour } from '@/components/onboarding-tour'
 
 export default function DashboardLayout({
   children,
@@ -107,6 +108,7 @@ export default function DashboardLayout({
           </main>
         </div>
       </div>
+      <OnboardingTour />
     </>
   )
 }

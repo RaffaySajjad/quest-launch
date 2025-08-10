@@ -24,6 +24,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PenTool,
+  FileText,
 } from 'lucide-react'
 
 const sidebarItems = [
@@ -66,6 +67,11 @@ const sidebarItems = [
     title: 'Settings',
     icon: Settings,
     href: '/settings',
+  },
+  {
+    title: 'Changelog',
+    icon: FileText,
+    href: '/changelog',
   },
 ]
 
@@ -123,6 +129,7 @@ export function AppSidebar({
                     <Link
                       href={item.href}
                       aria-current={isActive ? 'page' : undefined}
+                      data-tour-target={item.href === '/campaigns' ? 'campaigns' : item.href === '/widgets' ? 'widgets' : item.href === '/analytics' ? 'analytics' : item.href === '/settings' ? 'settings' : undefined}
                       className={cn(
                         'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                         isActive
