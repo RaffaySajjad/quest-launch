@@ -2,24 +2,36 @@
 
 import * as React from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  Search, 
-  Clock, 
-  Target, 
+import {
+  Search,
+  Clock,
+  Target,
   Sparkles,
   BookOpen,
   Play,
   FileText,
   Puzzle,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
@@ -29,7 +41,8 @@ const mockPlaybooks = [
   {
     id: 1,
     title: 'Product Launch Blitz',
-    description: 'High-impact campaign for new product releases with viral mechanics',
+    description:
+      'High-impact campaign for new product releases with viral mechanics',
     coverImage: '/playbook-launch.jpg',
     difficulty: 'intermediate' as const,
     estimatedTime: '2-3 weeks',
@@ -38,29 +51,46 @@ const mockPlaybooks = [
     widgetCount: 4,
     previewContent: {
       quests: [
-        { title: 'Early Access Challenge', xp: 500, description: 'Drive signups before launch' },
-        { title: 'Launch Day Marathon', xp: 1000, description: '24-hour engagement sprint' },
-        { title: 'Feature Hunt Quest', xp: 750, description: 'Gamified feature discovery' },
-        { title: 'Social Amplifier', xp: 600, description: 'Viral sharing mechanics' }
+        {
+          title: 'Early Access Challenge',
+          xp: 500,
+          description: 'Drive signups before launch',
+        },
+        {
+          title: 'Launch Day Marathon',
+          xp: 1000,
+          description: '24-hour engagement sprint',
+        },
+        {
+          title: 'Feature Hunt Quest',
+          xp: 750,
+          description: 'Gamified feature discovery',
+        },
+        {
+          title: 'Social Amplifier',
+          xp: 600,
+          description: 'Viral sharing mechanics',
+        },
       ],
       copyBlocks: [
         'Launch announcement email sequence',
         'Social media countdown posts',
         'Press release template',
-        'Community update messaging'
+        'Community update messaging',
       ],
       widgets: [
         'Countdown Timer Widget',
         'Early Access Form',
         'Social Share Cards',
-        'Progress Tracker'
-      ]
-    }
+        'Progress Tracker',
+      ],
+    },
   },
   {
     id: 2,
     title: 'Community Activation Sprint',
-    description: 'Build engaged communities with daily challenges and team quests',
+    description:
+      'Build engaged communities with daily challenges and team quests',
     coverImage: '/playbook-community.jpg',
     difficulty: 'beginner' as const,
     estimatedTime: '1 week',
@@ -69,27 +99,40 @@ const mockPlaybooks = [
     widgetCount: 3,
     previewContent: {
       quests: [
-        { title: 'Welcome Wagon', xp: 300, description: 'Onboard new members smoothly' },
-        { title: 'Daily Check-in', xp: 200, description: 'Build consistent habits' },
-        { title: 'Collaboration Quest', xp: 500, description: 'Foster team connections' }
+        {
+          title: 'Welcome Wagon',
+          xp: 300,
+          description: 'Onboard new members smoothly',
+        },
+        {
+          title: 'Daily Check-in',
+          xp: 200,
+          description: 'Build consistent habits',
+        },
+        {
+          title: 'Collaboration Quest',
+          xp: 500,
+          description: 'Foster team connections',
+        },
       ],
       copyBlocks: [
         'Welcome email series',
         'Community guidelines',
         'Weekly newsletter template',
-        'Member spotlight format'
+        'Member spotlight format',
       ],
       widgets: [
         'Member Directory',
         'Daily Challenge Widget',
-        'Community Leaderboard'
-      ]
-    }
+        'Community Leaderboard',
+      ],
+    },
   },
   {
     id: 3,
     title: 'Referral Growth Engine',
-    description: 'Viral referral system with multi-tier rewards and social proof',
+    description:
+      'Viral referral system with multi-tier rewards and social proof',
     coverImage: '/playbook-referral.jpg',
     difficulty: 'advanced' as const,
     estimatedTime: '3-4 weeks',
@@ -98,23 +141,35 @@ const mockPlaybooks = [
     widgetCount: 6,
     previewContent: {
       quests: [
-        { title: 'First Referral', xp: 500, description: 'Activate referral behavior' },
-        { title: 'Squad Goals', xp: 1500, description: 'Team-based referral challenges' },
-        { title: 'Influence Tier', xp: 2000, description: 'Unlock ambassador status' }
+        {
+          title: 'First Referral',
+          xp: 500,
+          description: 'Activate referral behavior',
+        },
+        {
+          title: 'Squad Goals',
+          xp: 1500,
+          description: 'Team-based referral challenges',
+        },
+        {
+          title: 'Influence Tier',
+          xp: 2000,
+          description: 'Unlock ambassador status',
+        },
       ],
       copyBlocks: [
         'Referral program announcement',
         'Invite email templates',
         'Social sharing copy',
-        'Reward notification messages'
+        'Reward notification messages',
       ],
       widgets: [
         'Referral Dashboard',
         'Invite Flow Widget',
         'Reward Calculator',
-        'Social Proof Ticker'
-      ]
-    }
+        'Social Proof Ticker',
+      ],
+    },
   },
   {
     id: 4,
@@ -128,28 +183,41 @@ const mockPlaybooks = [
     widgetCount: 4,
     previewContent: {
       quests: [
-        { title: 'Feature Explorer', xp: 400, description: 'Discover all new capabilities' },
-        { title: 'Power User Badge', xp: 800, description: 'Master advanced features' },
-        { title: 'Feedback Champion', xp: 500, description: 'Share improvement ideas' }
+        {
+          title: 'Feature Explorer',
+          xp: 400,
+          description: 'Discover all new capabilities',
+        },
+        {
+          title: 'Power User Badge',
+          xp: 800,
+          description: 'Master advanced features',
+        },
+        {
+          title: 'Feedback Champion',
+          xp: 500,
+          description: 'Share improvement ideas',
+        },
       ],
       copyBlocks: [
         'Feature announcement in-app',
         'Tutorial email sequence',
         'Video script templates',
-        'Help documentation'
+        'Help documentation',
       ],
       widgets: [
         'Interactive Tutorial',
         'Feature Checklist',
         'Progress Tracker',
-        'Feedback Widget'
-      ]
-    }
+        'Feedback Widget',
+      ],
+    },
   },
   {
     id: 5,
     title: 'Seasonal Campaign Kit',
-    description: 'Holiday and event-based campaigns with time-limited challenges',
+    description:
+      'Holiday and event-based campaigns with time-limited challenges',
     coverImage: '/playbook-seasonal.jpg',
     difficulty: 'beginner' as const,
     estimatedTime: '1-2 weeks',
@@ -158,22 +226,30 @@ const mockPlaybooks = [
     widgetCount: 3,
     previewContent: {
       quests: [
-        { title: 'Holiday Countdown', xp: 300, description: 'Daily seasonal challenges' },
-        { title: 'Gift Exchange', xp: 500, description: 'Social gifting mechanics' },
-        { title: 'Year Review Quest', xp: 400, description: 'Reflection and sharing' }
+        {
+          title: 'Holiday Countdown',
+          xp: 300,
+          description: 'Daily seasonal challenges',
+        },
+        {
+          title: 'Gift Exchange',
+          xp: 500,
+          description: 'Social gifting mechanics',
+        },
+        {
+          title: 'Year Review Quest',
+          xp: 400,
+          description: 'Reflection and sharing',
+        },
       ],
       copyBlocks: [
         'Holiday email campaigns',
         'Seasonal social posts',
         'Event landing pages',
-        'Thank you messages'
+        'Thank you messages',
       ],
-      widgets: [
-        'Advent Calendar',
-        'Gift Wheel',
-        'Event Countdown'
-      ]
-    }
+      widgets: ['Advent Calendar', 'Gift Wheel', 'Event Countdown'],
+    },
   },
   {
     id: 6,
@@ -187,39 +263,51 @@ const mockPlaybooks = [
     widgetCount: 5,
     previewContent: {
       quests: [
-        { title: 'Team Onboarding', xp: 1000, description: 'Get entire teams activated' },
-        { title: 'ROI Challenger', xp: 1500, description: 'Prove value metrics' },
-        { title: 'Champions Program', xp: 2000, description: 'Build internal advocates' }
+        {
+          title: 'Team Onboarding',
+          xp: 1000,
+          description: 'Get entire teams activated',
+        },
+        {
+          title: 'ROI Challenger',
+          xp: 1500,
+          description: 'Prove value metrics',
+        },
+        {
+          title: 'Champions Program',
+          xp: 2000,
+          description: 'Build internal advocates',
+        },
       ],
       copyBlocks: [
         'Executive pitch deck',
         'Team invitation emails',
         'Success metrics reports',
-        'Case study templates'
+        'Case study templates',
       ],
       widgets: [
         'Team Dashboard',
         'ROI Calculator',
         'Usage Analytics',
-        'Admin Portal'
-      ]
-    }
-  }
+        'Admin Portal',
+      ],
+    },
+  },
 ]
 
 const difficultyConfig = {
   beginner: {
     label: 'Beginner',
-    className: 'text-green-600 bg-green-50 border-green-200'
+    className: 'text-green-600 bg-green-50 border-green-200',
   },
   intermediate: {
-    label: 'Intermediate', 
-    className: 'text-yellow-600 bg-yellow-50 border-yellow-200'
+    label: 'Intermediate',
+    className: 'text-yellow-600 bg-yellow-50 border-yellow-200',
   },
   advanced: {
     label: 'Advanced',
-    className: 'text-red-600 bg-red-50 border-red-200'
-  }
+    className: 'text-red-600 bg-red-50 border-red-200',
+  },
 }
 
 const container = {
@@ -227,29 +315,32 @@ const container = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.1,
+    },
+  },
 }
 
 const item = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 }
+  show: { opacity: 1, y: 0 },
 }
 
 export default function PlaybooksPage() {
   const [searchQuery, setSearchQuery] = React.useState('')
-  const [selectedPlaybook, setSelectedPlaybook] = React.useState<typeof mockPlaybooks[0] | null>(null)
+  const [selectedPlaybook, setSelectedPlaybook] = React.useState<
+    (typeof mockPlaybooks)[0] | null
+  >(null)
   const [previewOpen, setPreviewOpen] = React.useState(false)
   const [hoveredCard, setHoveredCard] = React.useState<number | null>(null)
   const router = useRouter()
 
-  const filteredPlaybooks = mockPlaybooks.filter(playbook =>
-    playbook.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    playbook.description.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredPlaybooks = mockPlaybooks.filter(
+    (playbook) =>
+      playbook.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      playbook.description.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const handlePlaybookClick = (playbook: typeof mockPlaybooks[0]) => {
+  const handlePlaybookClick = (playbook: (typeof mockPlaybooks)[0]) => {
     setSelectedPlaybook(playbook)
     setPreviewOpen(true)
   }

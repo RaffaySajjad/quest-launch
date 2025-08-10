@@ -4,10 +4,18 @@ test('theme functionality works correctly', async ({ page }) => {
   // Navigate to dashboard where theme toggle is located
   await page.goto('/dashboard')
 
-  // Check that theme toggle is visible in the top bar
+  // Wait for page to fully load
+  await page.waitForLoadState('networkidle')
+
+  // Check that theme toggle is visible in the top bar (more specific selector)
   await expect(
-    page.locator('button[aria-label*="theme"], button:has(svg)').first()
-  ).toBeVisible()
+    page
+      .locator('button')
+      .filter({ hasText: /toggle theme/i })
+      .or(page.locator('button[data-testid="theme-toggle"]'))
+      .or(page.locator('button:has(svg)'))
+      .first()
+  ).toBeVisible({ timeout: 10000 })
 
   // Check that page starts in dark mode (default)
   await expect(page.locator('html')).toHaveClass(/dark/)

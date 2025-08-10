@@ -16,10 +16,10 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
-import { 
-  Mail, 
-  Twitter, 
-  Linkedin, 
+import {
+  Mail,
+  Twitter,
+  Linkedin,
   FileText,
   Sparkles,
   RotateCcw,
@@ -36,7 +36,7 @@ import {
   Users,
   Briefcase,
   Smile,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -61,14 +61,29 @@ const toneOptions = [
   { value: 'professional', label: 'Professional', icon: Briefcase },
   { value: 'casual', label: 'Casual', icon: Smile },
   { value: 'playful', label: 'Playful', icon: Sparkles },
-  { value: 'urgent', label: 'Urgent', icon: AlertCircle }
+  { value: 'urgent', label: 'Urgent', icon: AlertCircle },
 ]
 
 const suggestionChips = {
-  email: ['More engaging subject', 'Add CTA', 'Personalize opening', 'Shorten paragraphs'],
+  email: [
+    'More engaging subject',
+    'Add CTA',
+    'Personalize opening',
+    'Shorten paragraphs',
+  ],
   twitter: ['Add hashtags', 'Include @mentions', 'Add emoji', 'Create thread'],
-  linkedin: ['Professional tone', 'Add statistics', 'Industry keywords', 'Thought leadership'],
-  changelog: ['User benefits', 'Technical details', 'Before/after', 'Migration guide']
+  linkedin: [
+    'Professional tone',
+    'Add statistics',
+    'Industry keywords',
+    'Thought leadership',
+  ],
+  changelog: [
+    'User benefits',
+    'Technical details',
+    'Before/after',
+    'Migration guide',
+  ],
 }
 
 // Mock generated content
@@ -193,7 +208,7 @@ We're excited to introduce **Quest Mode** - our biggest feature release yet! Que
 - [Video Tutorial →](https://fun.marketing/quest-tutorial)
 - [API Documentation →](https://api.fun.marketing/quests)
 
-Questions? Reach out to support@fun.marketing or join our [Discord community](https://discord.gg/funmarketing).`
+Questions? Reach out to support@fun.marketing or join our [Discord community](https://discord.gg/funmarketing).`,
 }
 
 function calculateStats(content: string): ContentStats {
@@ -202,13 +217,16 @@ function calculateStats(content: string): ContentStats {
   const readingTime = Math.ceil(words / 200) // 200 words per minute
   const sentences = content.split(/[.!?]+/).length - 1
   const avgWordsPerSentence = sentences > 0 ? words / sentences : 0
-  const scannability = Math.min(100, Math.round(100 - (avgWordsPerSentence - 15) * 5))
+  const scannability = Math.min(
+    100,
+    Math.round(100 - (avgWordsPerSentence - 15) * 5)
+  )
 
   return {
     wordCount: words,
     charCount: chars,
     readingTime,
-    scannability: Math.max(0, scannability)
+    scannability: Math.max(0, scannability),
   }
 }
 
@@ -219,7 +237,7 @@ export default function ContentPage() {
     audience: '',
     tone: 'professional',
     wordGoal: 150,
-    keyPoints: ''
+    keyPoints: '',
   })
   const [content, setContent] = React.useState('')
   const [isGenerating, setIsGenerating] = React.useState(false)
@@ -228,7 +246,7 @@ export default function ContentPage() {
     wordCount: 0,
     charCount: 0,
     readingTime: 0,
-    scannability: 100
+    scannability: 100,
   })
 
   React.useEffect(() => {
@@ -237,17 +255,17 @@ export default function ContentPage() {
 
   const handleGenerate = async () => {
     setIsGenerating(true)
-    
+
     // Simulate AI generation
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+
     const generatedContent = mockGeneratedContent[activeTab]
     setContent(generatedContent)
     setIsGenerating(false)
-    
+
     toast({
       title: 'Content Generated! ✨',
-      description: 'Your AI-powered copy is ready for review.'
+      description: 'Your AI-powered copy is ready for review.',
     })
   }
 
@@ -262,10 +280,10 @@ export default function ContentPage() {
       .replace(/\n{3,}/g, '\n\n')
       .trim()
     setContent(tightened)
-    
+
     toast({
       title: 'Content Tightened',
-      description: 'Removed extra spaces and condensed formatting.'
+      description: 'Removed extra spaces and condensed formatting.',
     })
   }
 
@@ -276,35 +294,35 @@ export default function ContentPage() {
       .replace(/\. /g, '! ')
       .substring(0, Math.floor(content.length * 0.8))
     setContent(punchy + '! 🚀')
-    
+
     toast({
       title: 'Punched Up! 💪',
-      description: 'Made your content more dynamic and engaging.'
+      description: 'Made your content more dynamic and engaging.',
     })
   }
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)
     setHasCopied(true)
-    
+
     toast({
       title: 'Copied to clipboard! 📋',
-      description: 'Your content is ready to paste.'
+      description: 'Your content is ready to paste.',
     })
-    
+
     setTimeout(() => setHasCopied(false), 2000)
   }
 
   const handleSuggestionClick = (suggestion: string) => {
     toast({
       title: 'Applying suggestion...',
-      description: suggestion
+      description: suggestion,
     })
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold mb-2">Content</h1>
+      <h1 className="mb-2 text-3xl font-bold">Content</h1>
       <SectionHeader
         title="Content Studio"
         description="Beautiful editor to generate and edit marketing copy with AI"
@@ -323,7 +341,9 @@ export default function ContentPage() {
                 id="product"
                 placeholder="e.g., Quest Mode, Referral System"
                 value={brief.product}
-                onChange={(e) => setBrief({ ...brief, product: e.target.value })}
+                onChange={(e) =>
+                  setBrief({ ...brief, product: e.target.value })
+                }
               />
             </div>
 
@@ -333,7 +353,9 @@ export default function ContentPage() {
                 id="audience"
                 placeholder="e.g., Marketing teams, developers"
                 value={brief.audience}
-                onChange={(e) => setBrief({ ...brief, audience: e.target.value })}
+                onChange={(e) =>
+                  setBrief({ ...brief, audience: e.target.value })
+                }
               />
             </div>
 
@@ -341,15 +363,20 @@ export default function ContentPage() {
               <Label>Tone</Label>
               <RadioGroup
                 value={brief.tone}
-                onValueChange={(value: any) => setBrief({ ...brief, tone: value })}
+                onValueChange={(value: any) =>
+                  setBrief({ ...brief, tone: value })
+                }
               >
                 <div className="grid grid-cols-2 gap-2">
                   {toneOptions.map((option) => (
-                    <div key={option.value} className="flex items-center space-x-2">
+                    <div
+                      key={option.value}
+                      className="flex items-center space-x-2"
+                    >
                       <RadioGroupItem value={option.value} id={option.value} />
-                      <Label 
-                        htmlFor={option.value} 
-                        className="flex items-center gap-1.5 cursor-pointer"
+                      <Label
+                        htmlFor={option.value}
+                        className="flex cursor-pointer items-center gap-1.5"
                       >
                         <option.icon className="h-3.5 w-3.5" />
                         {option.label}
@@ -363,11 +390,15 @@ export default function ContentPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Word Goal</Label>
-                <span className="text-sm text-muted-foreground">{brief.wordGoal} words</span>
+                <span className="text-sm text-muted-foreground">
+                  {brief.wordGoal} words
+                </span>
               </div>
               <Slider
                 value={[brief.wordGoal]}
-                onValueChange={([value]) => setBrief({ ...brief, wordGoal: value })}
+                onValueChange={([value]) =>
+                  setBrief({ ...brief, wordGoal: value })
+                }
                 min={50}
                 max={500}
                 step={10}
@@ -382,12 +413,14 @@ export default function ContentPage() {
                 placeholder="Main points to cover..."
                 className="h-24 resize-none"
                 value={brief.keyPoints}
-                onChange={(e) => setBrief({ ...brief, keyPoints: e.target.value })}
+                onChange={(e) =>
+                  setBrief({ ...brief, keyPoints: e.target.value })
+                }
               />
             </div>
 
-            <Button 
-              onClick={handleGenerate} 
+            <Button
+              onClick={handleGenerate}
               className="w-full"
               disabled={!brief.product || !brief.audience || isGenerating}
             >
@@ -410,15 +443,17 @@ export default function ContentPage() {
         <Card className="flex flex-col">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ContentType)}>
+              <Tabs
+                value={activeTab}
+                onValueChange={(v) => setActiveTab(v as ContentType)}
+              >
                 <TabsList>
                   <TabsTrigger value="email" className="gap-1.5">
                     <Mail className="h-3.5 w-3.5" />
                     Email
                   </TabsTrigger>
                   <TabsTrigger value="twitter" className="gap-1.5">
-                    <Twitter className="h-3.5 w-3.5" />
-                    X
+                    <Twitter className="h-3.5 w-3.5" />X
                   </TabsTrigger>
                   <TabsTrigger value="linkedin" className="gap-1.5">
                     <Linkedin className="h-3.5 w-3.5" />
@@ -439,7 +474,7 @@ export default function ContentPage() {
                   disabled={!content || isGenerating}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline ml-1.5">Regenerate</span>
+                  <span className="ml-1.5 hidden sm:inline">Regenerate</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -448,7 +483,7 @@ export default function ContentPage() {
                   disabled={!content}
                 >
                   <Target className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline ml-1.5">Tighten</span>
+                  <span className="ml-1.5 hidden sm:inline">Tighten</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -457,13 +492,13 @@ export default function ContentPage() {
                   disabled={!content}
                 >
                   <Zap className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline ml-1.5">More Punchy</span>
+                  <span className="ml-1.5 hidden sm:inline">More Punchy</span>
                 </Button>
               </div>
             </div>
           </CardHeader>
 
-          <CardContent className="flex-1 flex flex-col p-0">
+          <CardContent className="flex flex-1 flex-col p-0">
             {/* Suggestion Chips */}
             <div className="px-6 pb-3">
               <ScrollArea className="w-full">
@@ -477,7 +512,7 @@ export default function ContentPage() {
                     >
                       <Badge
                         variant="secondary"
-                        className="cursor-pointer hover:bg-secondary/80 transition-colors"
+                        className="cursor-pointer transition-colors hover:bg-secondary/80"
                         onClick={() => handleSuggestionClick(suggestion)}
                       >
                         <Lightbulb className="mr-1 h-3 w-3" />
@@ -500,16 +535,18 @@ export default function ContentPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="flex items-center justify-center h-full"
+                    className="flex h-full items-center justify-center"
                   >
-                    <div className="text-center space-y-4">
+                    <div className="space-y-4 text-center">
                       <div className="relative">
-                        <div className="h-16 w-16 rounded-full border-4 border-primary/20 animate-pulse" />
+                        <div className="h-16 w-16 animate-pulse rounded-full border-4 border-primary/20" />
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+                          <Sparkles className="h-8 w-8 animate-pulse text-primary" />
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">Crafting your content...</p>
+                      <p className="text-sm text-muted-foreground">
+                        Crafting your content...
+                      </p>
                     </div>
                   </motion.div>
                 ) : (
@@ -533,7 +570,7 @@ export default function ContentPage() {
             <Separator />
 
             {/* Status Bar */}
-            <div className="px-6 py-3 bg-muted/50">
+            <div className="bg-muted/50 px-6 py-3">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-4 text-muted-foreground">
                   <div className="flex items-center gap-1">
@@ -554,11 +591,7 @@ export default function ContentPage() {
                   </div>
                 </div>
 
-                <Button
-                  size="sm"
-                  onClick={handleCopy}
-                  disabled={!content}
-                >
+                <Button size="sm" onClick={handleCopy} disabled={!content}>
                   {hasCopied ? (
                     <>
                       <Check className="mr-1.5 h-3.5 w-3.5" />

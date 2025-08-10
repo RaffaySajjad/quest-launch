@@ -22,7 +22,10 @@ import {
   Plus,
   FileText,
   Sparkles,
+  RotateCcw,
 } from 'lucide-react'
+import { useDemoStore } from '@/lib/store'
+import { toast } from '@/hooks/use-toast'
 
 interface CommandDialogProps {
   open: boolean
@@ -31,6 +34,7 @@ interface CommandDialogProps {
 
 export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
   const router = useRouter()
+  const { resetDemoData } = useDemoStore()
 
   const runCommand = React.useCallback(
     (command: () => void) => {
@@ -39,6 +43,14 @@ export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
     },
     [onOpenChange]
   )
+
+  const handleResetDemoData = React.useCallback(() => {
+    resetDemoData()
+    toast({
+      title: 'Demo data reset! 🔄',
+      description: 'All demo data has been restored to default values.',
+    })
+  }, [resetDemoData])
 
   return (
     <CommandDialogPrimitive open={open} onOpenChange={onOpenChange}>
@@ -64,6 +76,15 @@ export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
           >
             <FileText className="mr-2 h-4 w-4" />
             <span>Add Playbook</span>
+          </CommandItem>
+        </CommandGroup>
+
+        <CommandSeparator />
+
+        <CommandGroup heading="Demo">
+          <CommandItem onSelect={() => runCommand(handleResetDemoData)}>
+            <RotateCcw className="mr-2 h-4 w-4" />
+            <span>Reset Demo Data</span>
           </CommandItem>
         </CommandGroup>
 

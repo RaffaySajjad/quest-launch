@@ -4,6 +4,9 @@ test('dashboard functionality works correctly', async ({ page }) => {
   // Navigate to dashboard
   await page.goto('/dashboard')
 
+  // Wait for page to fully load
+  await page.waitForLoadState('networkidle')
+
   // Check that dashboard loads
   await expect(page.locator('h1')).toContainText('Dashboard')
 

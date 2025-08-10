@@ -2,7 +2,13 @@
 
 import * as React from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -10,20 +16,38 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
-import { 
-  Users, 
-  Gift, 
-  Shield, 
-  Plus, 
-  Trash2, 
-  GripVertical, 
+import {
+  Users,
+  Gift,
+  Shield,
+  Plus,
+  Trash2,
+  GripVertical,
   Save,
   AlertCircle,
   DollarSign,
@@ -44,7 +68,7 @@ import {
   ChevronDown,
   RefreshCw,
   Eye,
-  EyeOff
+  EyeOff,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -78,7 +102,7 @@ const defaultTiers: ReferralTier[] = [
     rewardAmount: 10,
     rewardDescription: '10% off next purchase',
     color: '#10b981',
-    icon: 'star'
+    icon: 'star',
   },
   {
     id: '2',
@@ -87,7 +111,7 @@ const defaultTiers: ReferralTier[] = [
     rewardAmount: 25,
     rewardDescription: '$25 account credit',
     color: '#3b82f6',
-    icon: 'trophy'
+    icon: 'trophy',
   },
   {
     id: '3',
@@ -96,8 +120,8 @@ const defaultTiers: ReferralTier[] = [
     rewardAmount: 0,
     rewardDescription: 'Exclusive swag pack',
     color: '#8b5cf6',
-    icon: 'crown'
-  }
+    icon: 'crown',
+  },
 ]
 
 const mockStats = {
@@ -105,7 +129,7 @@ const mockStats = {
   activeReferrers: 423,
   conversionRate: 32.5,
   avgReferralsPerUser: 2.95,
-  fraudulentBlocked: 87
+  fraudulentBlocked: 87,
 }
 
 export default function ReferralsPage() {
@@ -114,7 +138,7 @@ export default function ReferralsPage() {
   const [showAdvancedFraud, setShowAdvancedFraud] = React.useState(false)
   const [testMode, setTestMode] = React.useState(true)
   const [hasChanges, setHasChanges] = React.useState(false)
-  
+
   const [fraudSettings, setFraudSettings] = React.useState<FraudGuardSettings>({
     perIpLimit: 5,
     perIpTimeWindow: 24,
@@ -122,7 +146,7 @@ export default function ReferralsPage() {
     cooldownPeriod: 7,
     requireEmailVerification: true,
     minimumAccountAge: 0,
-    suspiciousPatternDetection: true
+    suspiciousPatternDetection: true,
   })
 
   const [newBlacklistDomain, setNewBlacklistDomain] = React.useState('')
@@ -130,12 +154,13 @@ export default function ReferralsPage() {
   const handleAddTier = () => {
     const newTier: ReferralTier = {
       id: Date.now().toString(),
-      referralsRequired: tiers.length > 0 ? tiers[tiers.length - 1].referralsRequired + 5 : 1,
+      referralsRequired:
+        tiers.length > 0 ? tiers[tiers.length - 1].referralsRequired + 5 : 1,
       rewardType: 'percentage',
       rewardAmount: 5,
       rewardDescription: '5% off',
       color: '#6b7280',
-      icon: 'star'
+      icon: 'star',
     }
     setTiers([...tiers, newTier])
     setEditingTier(newTier.id)
@@ -143,23 +168,27 @@ export default function ReferralsPage() {
   }
 
   const handleDeleteTier = (id: string) => {
-    setTiers(tiers.filter(tier => tier.id !== id))
+    setTiers(tiers.filter((tier) => tier.id !== id))
     setHasChanges(true)
     toast({
       title: 'Tier deleted',
       description: 'The referral tier has been removed.',
       action: (
-        <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.location.reload()}
+        >
           Undo
         </Button>
-      )
+      ),
     })
   }
 
   const handleUpdateTier = (id: string, updates: Partial<ReferralTier>) => {
-    setTiers(tiers.map(tier => 
-      tier.id === id ? { ...tier, ...updates } : tier
-    ))
+    setTiers(
+      tiers.map((tier) => (tier.id === id ? { ...tier, ...updates } : tier))
+    )
     setHasChanges(true)
   }
 
@@ -172,10 +201,16 @@ export default function ReferralsPage() {
   }
 
   const handleAddBlacklistDomain = () => {
-    if (newBlacklistDomain && !fraudSettings.emailDomainBlacklist.includes(newBlacklistDomain)) {
+    if (
+      newBlacklistDomain &&
+      !fraudSettings.emailDomainBlacklist.includes(newBlacklistDomain)
+    ) {
       setFraudSettings({
         ...fraudSettings,
-        emailDomainBlacklist: [...fraudSettings.emailDomainBlacklist, newBlacklistDomain]
+        emailDomainBlacklist: [
+          ...fraudSettings.emailDomainBlacklist,
+          newBlacklistDomain,
+        ],
       })
       setNewBlacklistDomain('')
       setHasChanges(true)
@@ -185,7 +220,9 @@ export default function ReferralsPage() {
   const handleRemoveBlacklistDomain = (domain: string) => {
     setFraudSettings({
       ...fraudSettings,
-      emailDomainBlacklist: fraudSettings.emailDomainBlacklist.filter(d => d !== domain)
+      emailDomainBlacklist: fraudSettings.emailDomainBlacklist.filter(
+        (d) => d !== domain
+      ),
     })
     setHasChanges(true)
   }
@@ -193,31 +230,30 @@ export default function ReferralsPage() {
   const handleSave = () => {
     toast({
       title: 'Settings saved! 🎯',
-      description: 'Your referral system configuration has been updated.'
+      description: 'Your referral system configuration has been updated.',
     })
     setHasChanges(false)
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold mb-2">Referrals</h1>
+      <h1 className="mb-2 text-3xl font-bold">Referrals</h1>
       <SectionHeader
         title="Referral System"
         description="Configure tiers, rewards, and fraud-guard limits"
         action={
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <Label htmlFor="test-mode" className="text-sm">Test Mode</Label>
+              <Label htmlFor="test-mode" className="text-sm">
+                Test Mode
+              </Label>
               <Switch
                 id="test-mode"
                 checked={testMode}
                 onCheckedChange={setTestMode}
               />
             </div>
-            <Button 
-              onClick={handleSave}
-              disabled={!hasChanges}
-            >
+            <Button onClick={handleSave} disabled={!hasChanges}>
               <Save className="mr-2 h-4 w-4" />
               Save Changes
             </Button>
@@ -234,9 +270,11 @@ export default function ReferralsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.totalReferrals.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              <TrendingUp className="inline h-3 w-3 text-green-500 mr-1" />
+            <div className="text-2xl font-bold">
+              {mockStats.totalReferrals.toLocaleString()}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              <TrendingUp className="mr-1 inline h-3 w-3 text-green-500" />
               +23% from last month
             </p>
           </CardContent>
@@ -249,8 +287,12 @@ export default function ReferralsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.activeReferrers}</div>
-            <p className="text-xs text-muted-foreground mt-1">Currently referring</p>
+            <div className="text-2xl font-bold">
+              {mockStats.activeReferrers}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Currently referring
+            </p>
           </CardContent>
         </Card>
 
@@ -261,8 +303,12 @@ export default function ReferralsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.conversionRate}%</div>
-            <p className="text-xs text-muted-foreground mt-1">Referral to signup</p>
+            <div className="text-2xl font-bold">
+              {mockStats.conversionRate}%
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Referral to signup
+            </p>
           </CardContent>
         </Card>
 
@@ -273,8 +319,12 @@ export default function ReferralsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.avgReferralsPerUser}</div>
-            <p className="text-xs text-muted-foreground mt-1">Successful referrals</p>
+            <div className="text-2xl font-bold">
+              {mockStats.avgReferralsPerUser}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Successful referrals
+            </p>
           </CardContent>
         </Card>
 
@@ -285,8 +335,10 @@ export default function ReferralsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{mockStats.fraudulentBlocked}</div>
-            <p className="text-xs text-muted-foreground mt-1">This month</p>
+            <div className="text-2xl font-bold text-red-600">
+              {mockStats.fraudulentBlocked}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
       </div>
@@ -325,10 +377,10 @@ export default function ReferralsPage() {
             </CardHeader>
             <CardContent>
               {tiers.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Gift className="mx-auto h-12 w-12 mb-4 opacity-20" />
+                <div className="py-8 text-center text-muted-foreground">
+                  <Gift className="mx-auto mb-4 h-12 w-12 opacity-20" />
                   <p>No referral tiers configured</p>
-                  <p className="text-sm mt-1">Add a tier to get started</p>
+                  <p className="mt-1 text-sm">Add a tier to get started</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -344,13 +396,13 @@ export default function ReferralsPage() {
                       >
                         <div
                           className={cn(
-                            "group relative rounded-lg border p-4 transition-all",
-                            editingTier === tier.id && "ring-2 ring-primary"
+                            'group relative rounded-lg border p-4 transition-all',
+                            editingTier === tier.id && 'ring-2 ring-primary'
                           )}
                         >
                           <div className="flex items-start gap-4">
                             {/* Drag Handle */}
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity cursor-move pt-1">
+                            <div className="cursor-move pt-1 opacity-0 transition-opacity group-hover:opacity-100">
                               <GripVertical className="h-5 w-5 text-muted-foreground" />
                             </div>
 
@@ -359,10 +411,30 @@ export default function ReferralsPage() {
                               className="flex h-12 w-12 items-center justify-center rounded-full"
                               style={{ backgroundColor: `${tier.color}20` }}
                             >
-                              {tier.icon === 'crown' && <Crown className="h-6 w-6" style={{ color: tier.color }} />}
-                              {tier.icon === 'star' && <Target className="h-6 w-6" style={{ color: tier.color }} />}
-                              {tier.icon === 'trophy' && <Gift className="h-6 w-6" style={{ color: tier.color }} />}
-                              {tier.icon === 'zap' && <Users className="h-6 w-6" style={{ color: tier.color }} />}
+                              {tier.icon === 'crown' && (
+                                <Crown
+                                  className="h-6 w-6"
+                                  style={{ color: tier.color }}
+                                />
+                              )}
+                              {tier.icon === 'star' && (
+                                <Target
+                                  className="h-6 w-6"
+                                  style={{ color: tier.color }}
+                                />
+                              )}
+                              {tier.icon === 'trophy' && (
+                                <Gift
+                                  className="h-6 w-6"
+                                  style={{ color: tier.color }}
+                                />
+                              )}
+                              {tier.icon === 'zap' && (
+                                <Users
+                                  className="h-6 w-6"
+                                  style={{ color: tier.color }}
+                                />
+                              )}
                             </div>
 
                             {/* Tier Details */}
@@ -376,18 +448,23 @@ export default function ReferralsPage() {
                                         type="number"
                                         min={1}
                                         value={tier.referralsRequired}
-                                        onChange={(e) => handleUpdateTier(tier.id, { 
-                                          referralsRequired: parseInt(e.target.value) || 1 
-                                        })}
+                                        onChange={(e) =>
+                                          handleUpdateTier(tier.id, {
+                                            referralsRequired:
+                                              parseInt(e.target.value) || 1,
+                                          })
+                                        }
                                       />
                                     </div>
                                     <div className="space-y-2">
                                       <Label>Reward Type</Label>
                                       <Select
                                         value={tier.rewardType}
-                                        onValueChange={(value: any) => handleUpdateTier(tier.id, { 
-                                          rewardType: value 
-                                        })}
+                                        onValueChange={(value: any) =>
+                                          handleUpdateTier(tier.id, {
+                                            rewardType: value,
+                                          })
+                                        }
                                       >
                                         <SelectTrigger>
                                           <SelectValue />
@@ -418,16 +495,22 @@ export default function ReferralsPage() {
                                   <div className="grid gap-3 sm:grid-cols-2">
                                     <div className="space-y-2">
                                       <Label>
-                                        {tier.rewardType === 'percentage' ? 'Discount %' : 
-                                         tier.rewardType === 'credit' ? 'Credit Amount' : 'Reward Value'}
+                                        {tier.rewardType === 'percentage'
+                                          ? 'Discount %'
+                                          : tier.rewardType === 'credit'
+                                            ? 'Credit Amount'
+                                            : 'Reward Value'}
                                       </Label>
                                       <Input
                                         type="number"
                                         min={0}
                                         value={tier.rewardAmount}
-                                        onChange={(e) => handleUpdateTier(tier.id, { 
-                                          rewardAmount: parseFloat(e.target.value) || 0 
-                                        })}
+                                        onChange={(e) =>
+                                          handleUpdateTier(tier.id, {
+                                            rewardAmount:
+                                              parseFloat(e.target.value) || 0,
+                                          })
+                                        }
                                         disabled={tier.rewardType === 'custom'}
                                       />
                                     </div>
@@ -435,9 +518,11 @@ export default function ReferralsPage() {
                                       <Label>Description</Label>
                                       <Input
                                         value={tier.rewardDescription}
-                                        onChange={(e) => handleUpdateTier(tier.id, { 
-                                          rewardDescription: e.target.value 
-                                        })}
+                                        onChange={(e) =>
+                                          handleUpdateTier(tier.id, {
+                                            rewardDescription: e.target.value,
+                                          })
+                                        }
                                         placeholder="e.g., 10% off next purchase"
                                       />
                                     </div>
@@ -447,15 +532,20 @@ export default function ReferralsPage() {
                                 <div className="flex items-center justify-between">
                                   <div>
                                     <h4 className="font-medium">
-                                      {tier.referralsRequired} {tier.referralsRequired === 1 ? 'Referral' : 'Referrals'}
+                                      {tier.referralsRequired}{' '}
+                                      {tier.referralsRequired === 1
+                                        ? 'Referral'
+                                        : 'Referrals'}
                                     </h4>
-                                    <p className="text-sm text-muted-foreground mt-0.5">
+                                    <p className="mt-0.5 text-sm text-muted-foreground">
                                       {tier.rewardDescription}
                                     </p>
                                   </div>
                                   <Badge variant="secondary">
-                                    {tier.rewardType === 'percentage' && `${tier.rewardAmount}% OFF`}
-                                    {tier.rewardType === 'credit' && `$${tier.rewardAmount}`}
+                                    {tier.rewardType === 'percentage' &&
+                                      `${tier.rewardAmount}% OFF`}
+                                    {tier.rewardType === 'credit' &&
+                                      `$${tier.rewardAmount}`}
                                     {tier.rewardType === 'custom' && 'CUSTOM'}
                                   </Badge>
                                 </div>
@@ -524,7 +614,7 @@ export default function ReferralsPage() {
                     Configure limits and filters to prevent referral abuse
                   </CardDescription>
                 </div>
-                <Badge variant={testMode ? "secondary" : "default"}>
+                <Badge variant={testMode ? 'secondary' : 'default'}>
                   {testMode ? 'Test Mode' : 'Live Mode'}
                 </Badge>
               </div>
@@ -532,11 +622,11 @@ export default function ReferralsPage() {
             <CardContent className="space-y-6">
               {/* Basic Fraud Settings */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold flex items-center gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
                   <Shield className="h-4 w-4" />
                   Rate Limiting
                 </h3>
-                
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2">
@@ -563,13 +653,15 @@ export default function ReferralsPage() {
                         onChange={(e) => {
                           setFraudSettings({
                             ...fraudSettings,
-                            perIpLimit: parseInt(e.target.value) || 1
+                            perIpLimit: parseInt(e.target.value) || 1,
                           })
                           setHasChanges(true)
                         }}
                         className="w-24"
                       />
-                      <span className="text-sm text-muted-foreground">referrals</span>
+                      <span className="text-sm text-muted-foreground">
+                        referrals
+                      </span>
                     </div>
                   </div>
 
@@ -598,13 +690,15 @@ export default function ReferralsPage() {
                         onChange={(e) => {
                           setFraudSettings({
                             ...fraudSettings,
-                            perIpTimeWindow: parseInt(e.target.value) || 1
+                            perIpTimeWindow: parseInt(e.target.value) || 1,
                           })
                           setHasChanges(true)
                         }}
                         className="w-24"
                       />
-                      <span className="text-sm text-muted-foreground">hours</span>
+                      <span className="text-sm text-muted-foreground">
+                        hours
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -621,7 +715,7 @@ export default function ReferralsPage() {
                     onValueChange={([value]) => {
                       setFraudSettings({
                         ...fraudSettings,
-                        cooldownPeriod: value
+                        cooldownPeriod: value,
                       })
                       setHasChanges(true)
                     }}
@@ -639,11 +733,11 @@ export default function ReferralsPage() {
 
               {/* Email Domain Blacklist */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold flex items-center gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
                   <Mail className="h-4 w-4" />
                   Email Domain Blacklist
                 </h3>
-                
+
                 <div className="flex gap-2">
                   <Input
                     placeholder="Add domain (e.g., temp-mail.org)"
@@ -676,7 +770,7 @@ export default function ReferralsPage() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-4 w-4 ml-1 hover:bg-destructive/20"
+                        className="ml-1 h-4 w-4 hover:bg-destructive/20"
                         onClick={() => handleRemoveBlacklistDomain(domain)}
                       >
                         <X className="h-3 w-3" />
@@ -699,7 +793,11 @@ export default function ReferralsPage() {
                     <Settings className="h-4 w-4" />
                     Advanced Settings
                   </span>
-                  {showAdvancedFraud ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  {showAdvancedFraud ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
                 </Button>
 
                 <AnimatePresence>
@@ -710,12 +808,15 @@ export default function ReferralsPage() {
                       exit={{ opacity: 0, height: 0 }}
                       className="space-y-4"
                     >
-                      <div className="space-y-4 rounded-lg border p-4 bg-muted/50">
+                      <div className="space-y-4 rounded-lg border bg-muted/50 p-4">
                         <div className="flex items-center justify-between">
                           <div className="space-y-0.5">
-                            <Label htmlFor="email-verification">Require Email Verification</Label>
+                            <Label htmlFor="email-verification">
+                              Require Email Verification
+                            </Label>
                             <p className="text-sm text-muted-foreground">
-                              Referred users must verify their email before counting
+                              Referred users must verify their email before
+                              counting
                             </p>
                           </div>
                           <Switch
@@ -724,7 +825,7 @@ export default function ReferralsPage() {
                             onCheckedChange={(checked) => {
                               setFraudSettings({
                                 ...fraudSettings,
-                                requireEmailVerification: checked
+                                requireEmailVerification: checked,
                               })
                               setHasChanges(true)
                             }}
@@ -733,7 +834,9 @@ export default function ReferralsPage() {
 
                         <div className="flex items-center justify-between">
                           <div className="space-y-0.5">
-                            <Label htmlFor="pattern-detection">Suspicious Pattern Detection</Label>
+                            <Label htmlFor="pattern-detection">
+                              Suspicious Pattern Detection
+                            </Label>
                             <p className="text-sm text-muted-foreground">
                               AI-powered detection of unusual referral patterns
                             </p>
@@ -744,7 +847,7 @@ export default function ReferralsPage() {
                             onCheckedChange={(checked) => {
                               setFraudSettings({
                                 ...fraudSettings,
-                                suspiciousPatternDetection: checked
+                                suspiciousPatternDetection: checked,
                               })
                               setHasChanges(true)
                             }}
@@ -758,7 +861,7 @@ export default function ReferralsPage() {
                             onValueChange={(value) => {
                               setFraudSettings({
                                 ...fraudSettings,
-                                minimumAccountAge: parseInt(value)
+                                minimumAccountAge: parseInt(value),
                               })
                               setHasChanges(true)
                             }}
@@ -788,14 +891,15 @@ export default function ReferralsPage() {
               {mockStats.fraudulentBlocked > 50 && (
                 <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                    <AlertCircle className="mt-0.5 h-5 w-5 text-yellow-600" />
                     <div className="flex-1">
                       <h4 className="text-sm font-medium text-yellow-900">
                         High fraud activity detected
                       </h4>
-                      <p className="text-sm text-yellow-700 mt-1">
-                        {mockStats.fraudulentBlocked} referral attempts were blocked this month. 
-                        Consider tightening your fraud prevention settings.
+                      <p className="mt-1 text-sm text-yellow-700">
+                        {mockStats.fraudulentBlocked} referral attempts were
+                        blocked this month. Consider tightening your fraud
+                        prevention settings.
                       </p>
                     </div>
                   </div>

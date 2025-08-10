@@ -1,8 +1,15 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import { SectionHeader } from '@/components/ui/section-header'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -10,18 +17,31 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Separator } from '@/components/ui/separator'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { motion } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
 import { useTheme } from 'next-themes'
-import { 
-  Building2, 
-  Palette, 
-  Plug, 
+import {
+  Building2,
+  Palette,
+  Plug,
   Shield,
   Camera,
   Upload,
@@ -54,7 +74,7 @@ import {
   ChartBar,
   Webhook,
   Eye,
-  EyeOff
+  EyeOff,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -80,7 +100,7 @@ const integrations: Integration[] = [
     icon: Users,
     status: 'connected',
     category: 'communication',
-    requiresAuth: true
+    requiresAuth: true,
   },
   {
     id: 'hubspot',
@@ -89,7 +109,7 @@ const integrations: Integration[] = [
     icon: Database,
     status: 'disconnected',
     category: 'crm',
-    requiresAuth: true
+    requiresAuth: true,
   },
   {
     id: 'google-analytics',
@@ -98,7 +118,7 @@ const integrations: Integration[] = [
     icon: ChartBar,
     status: 'connected',
     category: 'analytics',
-    requiresAuth: true
+    requiresAuth: true,
   },
   {
     id: 'posthog',
@@ -107,7 +127,7 @@ const integrations: Integration[] = [
     icon: Activity,
     status: 'disconnected',
     category: 'analytics',
-    requiresAuth: true
+    requiresAuth: true,
   },
   {
     id: 'webhook',
@@ -116,7 +136,7 @@ const integrations: Integration[] = [
     icon: Webhook,
     status: 'connected',
     category: 'developer',
-    requiresAuth: false
+    requiresAuth: false,
   },
   {
     id: 'api',
@@ -125,22 +145,30 @@ const integrations: Integration[] = [
     icon: Code,
     status: 'connected',
     category: 'developer',
-    requiresAuth: false
-  }
+    requiresAuth: false,
+  },
 ]
 
 // Font options
 const fontOptions = [
   { value: 'geist', label: 'Geist', preview: 'font-sans' },
   { value: 'inter', label: 'Inter', preview: 'font-sans' },
-  { value: 'system', label: 'System', preview: 'font-sans' }
+  { value: 'system', label: 'System', preview: 'font-sans' },
 ]
 
 // Density options
 const densityOptions = [
-  { value: 'compact', label: 'Compact', description: 'High information density' },
-  { value: 'comfortable', label: 'Comfortable', description: 'Balanced spacing' },
-  { value: 'spacious', label: 'Spacious', description: 'Extra breathing room' }
+  {
+    value: 'compact',
+    label: 'Compact',
+    description: 'High information density',
+  },
+  {
+    value: 'comfortable',
+    label: 'Comfortable',
+    description: 'Balanced spacing',
+  },
+  { value: 'spacious', label: 'Spacious', description: 'Extra breathing room' },
 ]
 
 export default function SettingsPage() {
@@ -159,7 +187,7 @@ export default function SettingsPage() {
   const handleSaveChanges = () => {
     toast({
       title: 'Settings saved! ✨',
-      description: 'Your preferences have been updated successfully.'
+      description: 'Your preferences have been updated successfully.',
     })
     setHasChanges(false)
   }
@@ -167,23 +195,29 @@ export default function SettingsPage() {
   const handleLogoUpload = () => {
     toast({
       title: 'Logo uploaded',
-      description: 'Your workspace logo has been updated.'
+      description: 'Your workspace logo has been updated.',
     })
     setLogoUrl('/logo-placeholder.png')
     setHasChanges(true)
   }
 
-  const handleIntegrationToggle = (integrationId: string, newStatus: IntegrationStatus) => {
+  const handleIntegrationToggle = (
+    integrationId: string,
+    newStatus: IntegrationStatus
+  ) => {
     toast({
-      title: newStatus === 'connected' ? 'Integration connected' : 'Integration disconnected',
-      description: `${integrations.find(i => i.id === integrationId)?.name} has been ${newStatus === 'connected' ? 'connected' : 'disconnected'}.`
+      title:
+        newStatus === 'connected'
+          ? 'Integration connected'
+          : 'Integration disconnected',
+      description: `${integrations.find((i) => i.id === integrationId)?.name} has been ${newStatus === 'connected' ? 'connected' : 'disconnected'}.`,
     })
   }
 
   const handleExportData = () => {
     toast({
       title: 'Export started',
-      description: 'You will receive an email when your data export is ready.'
+      description: 'You will receive an email when your data export is ready.',
     })
   }
 
@@ -191,26 +225,24 @@ export default function SettingsPage() {
     setDeleteModalOpen(false)
     toast({
       title: 'Workspace deletion scheduled',
-      description: 'Your workspace will be deleted in 7 days. You can cancel this anytime.',
+      description:
+        'Your workspace will be deleted in 7 days. You can cancel this anytime.',
       action: (
         <Button variant="outline" size="sm">
           Cancel deletion
         </Button>
-      )
+      ),
     })
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold mb-2">Settings</h1>
+      <h1 className="mb-2 text-3xl font-bold">Settings</h1>
       <SectionHeader
         title="Workspace Settings"
         description="Configure your workspace, appearance, and integrations"
         action={
-          <Button 
-            onClick={handleSaveChanges}
-            disabled={!hasChanges}
-          >
+          <Button onClick={handleSaveChanges} disabled={!hasChanges}>
             Save Changes
           </Button>
         }
@@ -281,7 +313,13 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-4">
                   <div className="relative h-20 w-20 rounded-lg border-2 border-dashed border-muted-foreground/25">
                     {logoUrl ? (
-                      <img src={logoUrl} alt="Logo" className="h-full w-full rounded-lg object-cover" />
+                      <Image
+                        src={logoUrl}
+                        alt="Logo"
+                        width={80}
+                        height={80}
+                        className="h-full w-full rounded-lg object-cover"
+                      />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
                         <Camera className="h-8 w-8 text-muted-foreground/50" />
@@ -306,18 +344,38 @@ export default function SettingsPage() {
                 <h3 className="text-sm font-semibold">Team Members</h3>
                 <div className="space-y-3">
                   {[
-                    { name: 'John Doe', email: 'john@acme.com', role: 'Admin', avatar: '👤' },
-                    { name: 'Jane Smith', email: 'jane@acme.com', role: 'Editor', avatar: '👩' },
-                    { name: 'Bob Wilson', email: 'bob@acme.com', role: 'Viewer', avatar: '👨' }
+                    {
+                      name: 'John Doe',
+                      email: 'john@acme.com',
+                      role: 'Admin',
+                      avatar: '👤',
+                    },
+                    {
+                      name: 'Jane Smith',
+                      email: 'jane@acme.com',
+                      role: 'Editor',
+                      avatar: '👩',
+                    },
+                    {
+                      name: 'Bob Wilson',
+                      email: 'bob@acme.com',
+                      role: 'Viewer',
+                      avatar: '👨',
+                    },
                   ].map((member, index) => (
-                    <div key={index} className="flex items-center justify-between">
+                    <div
+                      key={index}
+                      className="flex items-center justify-between"
+                    >
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-lg">
                           {member.avatar}
                         </div>
                         <div>
                           <p className="text-sm font-medium">{member.name}</p>
-                          <p className="text-xs text-muted-foreground">{member.email}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {member.email}
+                          </p>
                         </div>
                       </div>
                       <Badge variant="secondary">{member.role}</Badge>
@@ -353,31 +411,49 @@ export default function SettingsPage() {
                 >
                   <div className="grid grid-cols-3 gap-4">
                     <label className="cursor-pointer">
-                      <RadioGroupItem value="light" id="light" className="sr-only" />
-                      <div className={cn(
-                        "flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent",
-                        theme === 'light' && "border-primary"
-                      )}>
+                      <RadioGroupItem
+                        value="light"
+                        id="light"
+                        className="sr-only"
+                      />
+                      <div
+                        className={cn(
+                          'flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent',
+                          theme === 'light' && 'border-primary'
+                        )}
+                      >
                         <Sun className="h-8 w-8" />
                         <span className="text-sm font-medium">Light</span>
                       </div>
                     </label>
                     <label className="cursor-pointer">
-                      <RadioGroupItem value="dark" id="dark" className="sr-only" />
-                      <div className={cn(
-                        "flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent",
-                        theme === 'dark' && "border-primary"
-                      )}>
+                      <RadioGroupItem
+                        value="dark"
+                        id="dark"
+                        className="sr-only"
+                      />
+                      <div
+                        className={cn(
+                          'flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent',
+                          theme === 'dark' && 'border-primary'
+                        )}
+                      >
                         <Moon className="h-8 w-8" />
                         <span className="text-sm font-medium">Dark</span>
                       </div>
                     </label>
                     <label className="cursor-pointer">
-                      <RadioGroupItem value="system" id="system" className="sr-only" />
-                      <div className={cn(
-                        "flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent",
-                        theme === 'system' && "border-primary"
-                      )}>
+                      <RadioGroupItem
+                        value="system"
+                        id="system"
+                        className="sr-only"
+                      />
+                      <div
+                        className={cn(
+                          'flex flex-col items-center gap-2 rounded-lg border-2 p-4 hover:bg-accent',
+                          theme === 'system' && 'border-primary'
+                        )}
+                      >
                         <Monitor className="h-8 w-8" />
                         <span className="text-sm font-medium">System</span>
                       </div>
@@ -435,7 +511,7 @@ export default function SettingsPage() {
                     <SelectContent>
                       {fontOptions.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          <span className={cn("font-medium", option.preview)}>
+                          <span className={cn('font-medium', option.preview)}>
                             {option.label}
                           </span>
                         </SelectItem>
@@ -458,11 +534,16 @@ export default function SettingsPage() {
                 >
                   <div className="space-y-3">
                     {densityOptions.map((option) => (
-                      <label key={option.value} className="flex items-center space-x-3 cursor-pointer">
+                      <label
+                        key={option.value}
+                        className="flex cursor-pointer items-center space-x-3"
+                      >
                         <RadioGroupItem value={option.value} />
                         <div className="flex-1">
                           <p className="text-sm font-medium">{option.label}</p>
-                          <p className="text-xs text-muted-foreground">{option.description}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {option.description}
+                          </p>
                         </div>
                       </label>
                     ))}
@@ -470,8 +551,8 @@ export default function SettingsPage() {
                 </RadioGroup>
               </div>
 
-              <div className="rounded-lg border p-4 bg-muted/50">
-                <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+              <div className="rounded-lg border bg-muted/50 p-4">
+                <h4 className="mb-3 flex items-center gap-2 text-sm font-medium">
                   <Sparkles className="h-4 w-4" />
                   Live Preview
                 </h4>
@@ -484,18 +565,23 @@ export default function SettingsPage() {
                       Secondary Button
                     </Button>
                   </div>
-                  <div className={cn(
-                    "rounded-lg border bg-card p-3",
-                    density === 'compact' && "p-2",
-                    density === 'spacious' && "p-4"
-                  )}>
-                    <p className={cn(
-                      "text-sm",
-                      font === 'geist' && "font-sans",
-                      font === 'inter' && "font-sans",
-                      font === 'system' && "font-sans"
-                    )}>
-                      This is how your content will look with the selected settings.
+                  <div
+                    className={cn(
+                      'rounded-lg border bg-card p-3',
+                      density === 'compact' && 'p-2',
+                      density === 'spacious' && 'p-4'
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        'text-sm',
+                        font === 'geist' && 'font-sans',
+                        font === 'inter' && 'font-sans',
+                        font === 'system' && 'font-sans'
+                      )}
+                    >
+                      This is how your content will look with the selected
+                      settings.
                     </p>
                   </div>
                 </div>
@@ -514,60 +600,76 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {['analytics', 'crm', 'communication', 'developer'].map((category) => (
-                  <div key={category} className="space-y-3">
-                    <h3 className="text-sm font-semibold capitalize">{category}</h3>
-                    <div className="grid gap-3">
-                      {integrations
-                        .filter(i => i.category === category)
-                        .map((integration) => (
-                          <motion.div
-                            key={integration.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex items-center justify-between rounded-lg border p-4"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                                <integration.icon className="h-5 w-5" />
+                {['analytics', 'crm', 'communication', 'developer'].map(
+                  (category) => (
+                    <div key={category} className="space-y-3">
+                      <h3 className="text-sm font-semibold capitalize">
+                        {category}
+                      </h3>
+                      <div className="grid gap-3">
+                        {integrations
+                          .filter((i) => i.category === category)
+                          .map((integration) => (
+                            <motion.div
+                              key={integration.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="flex items-center justify-between rounded-lg border p-4"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                                  <integration.icon className="h-5 w-5" />
+                                </div>
+                                <div>
+                                  <p className="font-medium">
+                                    {integration.name}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {integration.description}
+                                  </p>
+                                </div>
                               </div>
-                              <div>
-                                <p className="font-medium">{integration.name}</p>
-                                <p className="text-sm text-muted-foreground">
-                                  {integration.description}
-                                </p>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant={
+                                    integration.status === 'connected'
+                                      ? 'secondary'
+                                      : integration.status === 'error'
+                                        ? 'destructive'
+                                        : 'outline'
+                                  }
+                                >
+                                  {integration.status === 'connected' && (
+                                    <Check className="mr-1 h-3 w-3" />
+                                  )}
+                                  {integration.status === 'error' && (
+                                    <X className="mr-1 h-3 w-3" />
+                                  )}
+                                  {integration.status}
+                                </Badge>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleIntegrationToggle(
+                                      integration.id,
+                                      integration.status === 'connected'
+                                        ? 'disconnected'
+                                        : 'connected'
+                                    )
+                                  }
+                                >
+                                  {integration.status === 'connected'
+                                    ? 'Disconnect'
+                                    : 'Connect'}
+                                </Button>
                               </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Badge
-                                variant={
-                                  integration.status === 'connected'
-                                    ? 'secondary'
-                                    : integration.status === 'error'
-                                    ? 'destructive'
-                                    : 'outline'
-                                }
-                              >
-                                {integration.status === 'connected' && <Check className="mr-1 h-3 w-3" />}
-                                {integration.status === 'error' && <X className="mr-1 h-3 w-3" />}
-                                {integration.status}
-                              </Badge>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleIntegrationToggle(
-                                  integration.id,
-                                  integration.status === 'connected' ? 'disconnected' : 'connected'
-                                )}
-                              >
-                                {integration.status === 'connected' ? 'Disconnect' : 'Connect'}
-                              </Button>
-                            </div>
-                          </motion.div>
-                        ))}
+                            </motion.div>
+                          ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                )}
               </div>
             </CardContent>
           </Card>
@@ -597,7 +699,11 @@ export default function SettingsPage() {
                       className="absolute right-0 top-0 h-full px-3"
                       onClick={() => setApiKeyVisible(!apiKeyVisible)}
                     >
-                      {apiKeyVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {apiKeyVisible ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                   <Button variant="outline">
@@ -630,7 +736,9 @@ export default function SettingsPage() {
                 <Info className="h-4 w-4" />
                 <AlertTitle>API Documentation</AlertTitle>
                 <AlertDescription className="space-y-2">
-                  <p>Learn how to integrate Fun Marketing with your applications.</p>
+                  <p>
+                    Learn how to integrate Fun Marketing with your applications.
+                  </p>
                   <Button variant="link" className="h-auto p-0">
                     View API Documentation
                     <ExternalLink className="ml-1 h-3 w-3" />
@@ -699,8 +807,9 @@ export default function SettingsPage() {
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Warning</AlertTitle>
                 <AlertDescription>
-                  Deleting your workspace will permanently remove all data including campaigns, 
-                  quests, widgets, and analytics. This action cannot be undone.
+                  Deleting your workspace will permanently remove all data
+                  including campaigns, quests, widgets, and analytics. This
+                  action cannot be undone.
                 </AlertDescription>
               </Alert>
               <Button
@@ -721,13 +830,14 @@ export default function SettingsPage() {
           <DialogHeader>
             <DialogTitle>Delete Workspace</DialogTitle>
             <DialogDescription>
-              This will permanently delete your workspace and all associated data. 
-              This action cannot be undone.
+              This will permanently delete your workspace and all associated
+              data. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <p className="text-sm text-muted-foreground">
-              To confirm deletion, please type <strong>{workspaceName}</strong> below:
+              To confirm deletion, please type <strong>{workspaceName}</strong>{' '}
+              below:
             </p>
             <Input placeholder="Type workspace name to confirm" />
           </div>

@@ -246,7 +246,7 @@ export default function CampaignsPage() {
               onAddQuest={(status) => console.log('Add quest to:', status)}
             />
           ) : (
-            <QuestListView 
+            <QuestListView
               quests={quests}
               onQuestMove={handleQuestMove}
               onQuestEdit={(quest) => console.log('Edit quest:', quest)}
