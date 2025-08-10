@@ -190,12 +190,13 @@ const generateDemoData = () => {
       tags: ['design', 'landing-page'],
       campaignId: '1',
       priority: 'High',
-      createdAt: '2024-01-10T00:00:00Z'
+      createdAt: '2024-01-10T00:00:00Z',
     },
     {
       id: '2',
       title: 'Write product announcement copy',
-      description: 'Craft engaging announcement copy for social media and email',
+      description:
+        'Craft engaging announcement copy for social media and email',
       assigneeId: '1',
       status: 'Review',
       xp: 100,
@@ -203,7 +204,7 @@ const generateDemoData = () => {
       tags: ['copywriting', 'announcement'],
       campaignId: '1',
       priority: 'High',
-      createdAt: '2024-01-08T00:00:00Z'
+      createdAt: '2024-01-08T00:00:00Z',
     },
     {
       id: '3',
@@ -216,7 +217,7 @@ const generateDemoData = () => {
       tags: ['analytics', 'tracking'],
       campaignId: '1',
       priority: 'Medium',
-      createdAt: '2024-01-05T00:00:00Z'
+      createdAt: '2024-01-05T00:00:00Z',
     },
     {
       id: '4',
@@ -229,7 +230,7 @@ const generateDemoData = () => {
       tags: ['video', 'demo'],
       campaignId: '1',
       priority: 'Medium',
-      createdAt: '2024-01-12T00:00:00Z'
+      createdAt: '2024-01-12T00:00:00Z',
     },
     {
       id: '5',
@@ -242,7 +243,7 @@ const generateDemoData = () => {
       tags: ['design', 'tooltip'],
       campaignId: '2',
       priority: 'Low',
-      createdAt: '2024-02-01T00:00:00Z'
+      createdAt: '2024-02-01T00:00:00Z',
     },
     {
       id: '6',
@@ -255,7 +256,7 @@ const generateDemoData = () => {
       tags: ['testing', 'onboarding'],
       campaignId: '2',
       priority: 'High',
-      createdAt: '2024-02-03T00:00:00Z'
+      createdAt: '2024-02-03T00:00:00Z',
     },
     {
       id: '7',
@@ -268,7 +269,7 @@ const generateDemoData = () => {
       tags: ['email', 'referral'],
       campaignId: '3',
       priority: 'Medium',
-      createdAt: '2024-01-20T00:00:00Z'
+      createdAt: '2024-01-20T00:00:00Z',
     },
     {
       id: '8',
@@ -281,8 +282,62 @@ const generateDemoData = () => {
       tags: ['backend', 'tracking'],
       campaignId: '3',
       priority: 'High',
-      createdAt: '2024-01-18T00:00:00Z'
-    }
+      createdAt: '2024-01-18T00:00:00Z',
+    },
+    {
+      id: '9',
+      title: 'Create social media campaign assets',
+      description: 'Design Instagram and Twitter graphics for product launch',
+      assigneeId: '3',
+      status: 'Backlog',
+      xp: 110,
+      dueDate: '2024-02-22',
+      tags: ['design', 'social-media'],
+      campaignId: '1',
+      priority: 'High',
+      createdAt: '2024-02-08T00:00:00Z',
+    },
+    {
+      id: '10',
+      title: 'Implement feature usage analytics',
+      description:
+        'Add tracking to measure feature adoption and usage patterns',
+      assigneeId: '2',
+      status: 'Backlog',
+      xp: 140,
+      dueDate: '2024-02-28',
+      tags: ['analytics', 'tracking'],
+      campaignId: '2',
+      priority: 'High',
+      createdAt: '2024-02-10T00:00:00Z',
+    },
+    {
+      id: '11',
+      title: 'Design referral sharing interface',
+      description: 'Create intuitive UI for users to share referral links',
+      assigneeId: '3',
+      status: 'Review',
+      xp: 95,
+      dueDate: '2024-02-16',
+      tags: ['design', 'ui'],
+      campaignId: '3',
+      priority: 'Medium',
+      createdAt: '2024-02-01T00:00:00Z',
+    },
+    {
+      id: '12',
+      title: 'Write feature announcement blog post',
+      description:
+        'Craft compelling blog post announcing new feature capabilities',
+      assigneeId: '1',
+      status: 'Backlog',
+      xp: 85,
+      dueDate: '2024-03-05',
+      tags: ['content', 'blog'],
+      campaignId: '2',
+      priority: 'Low',
+      createdAt: '2024-02-12T00:00:00Z',
+    },
   ]
 
   const widgets: Widget[] = [
