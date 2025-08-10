@@ -90,6 +90,27 @@
                   0 0 0 16px rgba(59, 130, 246, 0.1);
     }
   }
+  
+  /* Interactive tour highlight */
+  .tour-highlight-interactive {
+    position: relative;
+    z-index: 9999;
+    outline: 3px solid theme('colors.primary');
+    outline-offset: 4px;
+    border-radius: 8px;
+    animation: tour-glow 2s ease-in-out infinite;
+  }
+  
+  @keyframes tour-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4),
+                  0 0 40px rgba(59, 130, 246, 0.2);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.6),
+                  0 0 60px rgba(59, 130, 246, 0.3);
+    }
+  }
 }
 
 @layer base {

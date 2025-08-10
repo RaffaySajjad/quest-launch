@@ -122,7 +122,7 @@ export default function DashboardPage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={getMotionSafeVariants(staggerItem)}>
+      <motion.div variants={getMotionSafeVariants(staggerItem)} data-tour="dashboard-welcome">
         <h1 className="text-3xl font-bold">Dashboard</h1>
         <p className="mt-1 text-muted-foreground">
           Track your marketing gamification performance at a glance
