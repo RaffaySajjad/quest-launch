@@ -91,6 +91,18 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
 
   const currentStep = tourSteps[currentStepIndex]
 
+  // Define handleSkip early so it can be used in useEffect
+  const handleSkip = React.useCallback(() => {
+    if (targetElement) {
+      targetElement.classList.remove('tour-highlight-interactive')
+    }
+
+    localStorage.setItem('questlaunch-interactive-tour-seen', 'true')
+    setIsActive(false)
+    setIsPopoverOpen(false)
+    setHasSeenTour(true)
+  }, [targetElement])
+
   React.useEffect(() => {
     // Check if user has seen the tour
     const seen = localStorage.getItem('questlaunch-interactive-tour-seen')
@@ -123,11 +135,31 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
           
           // Add highlight class
           target.classList.add('tour-highlight-interactive')
+        } else {
+          // If target not found and it's the welcome step, skip to next step
+          if (currentStep.id === 'welcome') {
+            console.warn(`Tour target not found: ${currentStep.target}`)
+            // Move to the next step automatically
+            if (currentStepIndex < tourSteps.length - 1) {
+              setCurrentStepIndex(currentStepIndex + 1)
+              const nextStep = tourSteps[currentStepIndex + 1]
+              if (pathname !== nextStep.path) {
+                router.push(nextStep.path)
+              }
+            } else {
+              // No more steps, end the tour
+              handleSkip()
+            }
+          } else {
+            console.error(`Tour target not found: ${currentStep.target}`)
+            // For other steps, end the tour if element not found
+            handleSkip()
+          }
         }
       }, 500)
       return () => clearTimeout(timer)
     }
-  }, [pathname, currentStep, isActive])
+  }, [pathname, currentStep, isActive, currentStepIndex, router])
 
   const handleNext = () => {
     // Remove highlight from current element
@@ -170,16 +202,7 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
     }
   }
 
-  const handleSkip = () => {
-    if (targetElement) {
-      targetElement.classList.remove('tour-highlight-interactive')
-    }
-    
-    localStorage.setItem('questlaunch-interactive-tour-seen', 'true')
-    setIsActive(false)
-    setIsPopoverOpen(false)
-    setHasSeenTour(true)
-  }
+
 
   const handleComplete = () => {
     if (targetElement) {
@@ -201,9 +224,9 @@ export function InteractiveTour({ onComplete }: InteractiveTourProps) {
 
   return (
     <>
-      {/* Overlay */}
+      {/* Overlay - only show when we have a target element */}
       <AnimatePresence>
-        {isActive && (
+        {isActive && targetElement && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

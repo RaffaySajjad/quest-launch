@@ -72,11 +72,65 @@ export interface ActivityEvent {
     | 'widget_published'
     | 'campaign_created'
     | 'playbook_used'
+    | 'referral_made'
+    | 'referral_completed'
+    | 'tier_achieved'
   userId: string
   title: string
   description: string
   timestamp: string
   metadata?: Record<string, any>
+}
+
+export interface ReferralTier {
+  id: string
+  name: string
+  referralsRequired: number
+  rewardType: 'percentage' | 'credit' | 'custom'
+  rewardAmount: number
+  rewardDescription: string
+  color: string
+  icon: 'crown' | 'star' | 'trophy' | 'zap'
+  isActive: boolean
+  createdAt: string
+}
+
+export interface Referral {
+  id: string
+  referrerId: string // User who made the referral
+  refereeId?: string // User who was referred (null if not signed up yet)
+  refereeEmail: string
+  status: 'pending' | 'completed' | 'expired' | 'fraud'
+  referralCode: string
+  ipAddress?: string
+  userAgent?: string
+  createdAt: string
+  completedAt?: string
+  rewardClaimed: boolean
+  rewardAmount?: number
+  rewardType?: 'percentage' | 'credit' | 'custom'
+  metadata?: Record<string, any>
+}
+
+export interface ReferralSettings {
+  programName: string
+  isActive: boolean
+  cookieDuration: number // days
+  attributionModel: 'first-touch' | 'last-touch' | 'linear'
+  fraudSettings: {
+    perIpLimit: number
+    perIpTimeWindow: number // hours
+    emailDomainBlacklist: string[]
+    cooldownPeriod: number // days
+    requireEmailVerification: boolean
+    minimumAccountAge: number // days
+    suspiciousPatternDetection: boolean
+  }
+  notifications: {
+    emailReferrerOnSuccess: boolean
+    emailRefereeWelcome: boolean
+  }
+  customSlug?: string
 }
 
 interface DemoStore {
@@ -87,6 +141,9 @@ interface DemoStore {
   widgets: Widget[]
   playbooks: Playbook[]
   activityEvents: ActivityEvent[]
+  referralTiers: ReferralTier[]
+  referrals: Referral[]
+  referralSettings: ReferralSettings
 
   // Actions
   addQuest: (quest: Omit<Quest, 'id' | 'createdAt'>) => void
@@ -108,6 +165,18 @@ interface DemoStore {
   deletePlaybook: (id: string) => void
 
   addActivityEvent: (event: Omit<ActivityEvent, 'id'>) => void
+
+  // Referral methods
+  addReferralTier: (tier: Omit<ReferralTier, 'id' | 'createdAt'>) => void
+  updateReferralTier: (id: string, updates: Partial<ReferralTier>) => void
+  deleteReferralTier: (id: string) => void
+  reorderReferralTiers: (tiers: ReferralTier[]) => void
+
+  addReferral: (referral: Omit<Referral, 'id' | 'createdAt'>) => void
+  updateReferral: (id: string, updates: Partial<Referral>) => void
+
+  updateReferralSettings: (settings: Partial<ReferralSettings>) => void
+  generateReferralCode: (userId: string) => string
 
   // Reset demo data
   resetDemoData: () => void
@@ -492,6 +561,128 @@ const generateDemoData = () => {
     },
   ]
 
+  // Default referral tiers
+  const referralTiers: ReferralTier[] = [
+    {
+      id: '1',
+      name: 'Bronze Tier',
+      referralsRequired: 3,
+      rewardType: 'percentage',
+      rewardAmount: 10,
+      rewardDescription: '10% off next purchase',
+      color: '#10b981',
+      icon: 'star',
+      isActive: true,
+      createdAt: '2024-01-01T00:00:00Z',
+    },
+    {
+      id: '2',
+      name: 'Silver Tier',
+      referralsRequired: 5,
+      rewardType: 'credit',
+      rewardAmount: 25,
+      rewardDescription: '$25 account credit',
+      color: '#3b82f6',
+      icon: 'trophy',
+      isActive: true,
+      createdAt: '2024-01-01T00:00:00Z',
+    },
+    {
+      id: '3',
+      name: 'Gold Tier',
+      referralsRequired: 10,
+      rewardType: 'custom',
+      rewardAmount: 0,
+      rewardDescription: 'Exclusive swag pack + Premium features',
+      color: '#8b5cf6',
+      icon: 'crown',
+      isActive: true,
+      createdAt: '2024-01-01T00:00:00Z',
+    },
+  ]
+
+  // Sample referrals
+  const referrals: Referral[] = [
+    {
+      id: '1',
+      referrerId: '1', // Alex Chen
+      refereeEmail: 'john.doe@example.com',
+      refereeId: '4',
+      status: 'completed',
+      referralCode: 'ALEX2024A',
+      ipAddress: '192.168.1.100',
+      userAgent: 'Mozilla/5.0...',
+      createdAt: '2024-01-15T10:30:00Z',
+      completedAt: '2024-01-16T14:22:00Z',
+      rewardClaimed: true,
+      rewardAmount: 10,
+      rewardType: 'percentage',
+      metadata: { source: 'email' },
+    },
+    {
+      id: '2',
+      referrerId: '1', // Alex Chen
+      refereeEmail: 'jane.smith@example.com',
+      status: 'completed',
+      referralCode: 'ALEX2024B',
+      ipAddress: '192.168.1.101',
+      createdAt: '2024-01-18T09:15:00Z',
+      completedAt: '2024-01-19T11:45:00Z',
+      rewardClaimed: true,
+      rewardAmount: 10,
+      rewardType: 'percentage',
+      metadata: { source: 'social' },
+    },
+    {
+      id: '3',
+      referrerId: '2', // Sarah Kim
+      refereeEmail: 'mike.wilson@example.com',
+      status: 'pending',
+      referralCode: 'SARAH2024A',
+      ipAddress: '192.168.1.102',
+      createdAt: '2024-01-20T16:30:00Z',
+      rewardClaimed: false,
+      metadata: { source: 'direct' },
+    },
+    {
+      id: '4',
+      referrerId: '1', // Alex Chen
+      refereeEmail: 'spam@temp-mail.org',
+      status: 'fraud',
+      referralCode: 'ALEX2024C',
+      ipAddress: '192.168.1.100', // Same IP as first referral
+      createdAt: '2024-01-21T12:00:00Z',
+      rewardClaimed: false,
+      metadata: { fraudReason: 'suspicious_domain' },
+    },
+  ]
+
+  // Default referral settings
+  const referralSettings: ReferralSettings = {
+    programName: 'Refer a Friend',
+    isActive: true,
+    cookieDuration: 30,
+    attributionModel: 'first-touch',
+    fraudSettings: {
+      perIpLimit: 5,
+      perIpTimeWindow: 24,
+      emailDomainBlacklist: [
+        'temp-mail.org',
+        'guerrillamail.com',
+        '10minutemail.com',
+      ],
+      cooldownPeriod: 7,
+      requireEmailVerification: true,
+      minimumAccountAge: 0,
+      suspiciousPatternDetection: true,
+    },
+    notifications: {
+      emailReferrerOnSuccess: true,
+      emailRefereeWelcome: true,
+    },
+    customSlug: 'friends',
+  }
+
   return {
     users,
     campaigns,
@@ -499,6 +690,9 @@ const generateDemoData = () => {
     widgets,
     playbooks,
     activityEvents,
+    referralTiers,
+    referrals,
+    referralSettings,
   }
 }
 
@@ -691,10 +885,136 @@ export const useDemoStore = create<DemoStore>()(
         const newEvent: ActivityEvent = {
           ...event,
           id: Math.random().toString(36).substr(2, 9),
+          timestamp: new Date().toISOString(),
         }
         set((state) => ({
           activityEvents: [newEvent, ...state.activityEvents],
         }))
+      },
+
+      // Referral methods
+      addReferralTier: (tier) => {
+        const newTier: ReferralTier = {
+          ...tier,
+          id: Math.random().toString(36).substr(2, 9),
+          createdAt: new Date().toISOString(),
+        }
+        set((state) => ({
+          referralTiers: [...state.referralTiers, newTier],
+        }))
+      },
+
+      updateReferralTier: (id, updates) => {
+        set((state) => ({
+          referralTiers: state.referralTiers.map((tier) =>
+            tier.id === id ? { ...tier, ...updates } : tier
+          ),
+        }))
+      },
+
+      deleteReferralTier: (id) => {
+        set((state) => ({
+          referralTiers: state.referralTiers.filter((tier) => tier.id !== id),
+        }))
+      },
+
+      reorderReferralTiers: (tiers) => {
+        set({ referralTiers: tiers })
+      },
+
+      addReferral: (referral) => {
+        const newReferral: Referral = {
+          ...referral,
+          id: Math.random().toString(36).substr(2, 9),
+          createdAt: new Date().toISOString(),
+        }
+        set((state) => ({
+          referrals: [...state.referrals, newReferral],
+        }))
+
+        // Add activity event
+        const referrer = get().users.find((u) => u.id === referral.referrerId)
+        if (referrer) {
+          get().addActivityEvent({
+            type: 'referral_made',
+            userId: referral.referrerId,
+            title: 'New referral sent',
+            description: `Sent referral to ${referral.refereeEmail}`,
+            metadata: { referralId: newReferral.id },
+          })
+        }
+      },
+
+      updateReferral: (id, updates) => {
+        set((state) => ({
+          referrals: state.referrals.map((referral) =>
+            referral.id === id ? { ...referral, ...updates } : referral
+          ),
+        }))
+
+        // If referral completed, add activity event and check for tier achievements
+        if (updates.status === 'completed') {
+          const referral = get().referrals.find((r) => r.id === id)
+          if (referral) {
+            const referrer = get().users.find(
+              (u) => u.id === referral.referrerId
+            )
+            if (referrer) {
+              get().addActivityEvent({
+                type: 'referral_completed',
+                userId: referral.referrerId,
+                title: 'Referral completed',
+                description: `${referral.refereeEmail} joined successfully`,
+                metadata: { referralId: id },
+              })
+
+              // Check for tier achievements
+              const completedReferrals = get().referrals.filter(
+                (r) =>
+                  r.referrerId === referral.referrerId &&
+                  r.status === 'completed'
+              ).length
+
+              const achievedTier = get()
+                .referralTiers.filter(
+                  (t) => t.isActive && t.referralsRequired <= completedReferrals
+                )
+                .sort((a, b) => b.referralsRequired - a.referralsRequired)[0]
+
+              if (achievedTier) {
+                get().addActivityEvent({
+                  type: 'tier_achieved',
+                  userId: referral.referrerId,
+                  title: `Tier achieved: ${achievedTier.name}`,
+                  description: achievedTier.rewardDescription,
+                  metadata: {
+                    tierId: achievedTier.id,
+                    referralCount: completedReferrals,
+                  },
+                })
+              }
+            }
+          }
+        }
+      },
+
+      updateReferralSettings: (settings) => {
+        set((state) => ({
+          referralSettings: { ...state.referralSettings, ...settings },
+        }))
+      },
+
+      generateReferralCode: (userId) => {
+        const user = get().users.find((u) => u.id === userId)
+        if (!user) return ''
+
+        // Generate a unique code based on user name and timestamp
+        const timestamp = Date.now().toString(36)
+        const nameCode = user.name
+          .toLowerCase()
+          .replace(/[^a-z]/g, '')
+          .substring(0, 4)
+        return `${nameCode}${timestamp}`.toUpperCase()
       },
 
       resetDemoData: () => {

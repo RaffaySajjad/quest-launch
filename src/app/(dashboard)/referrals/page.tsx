@@ -41,6 +41,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from '@/hooks/use-toast'
+import { useDemoStore } from '@/lib/store'
+import type { ReferralTier } from '@/lib/store'
 import {
   Users,
   Gift,
@@ -69,148 +71,145 @@ import {
   RefreshCw,
   Eye,
   EyeOff,
+  Copy,
+  ExternalLink,
+  Filter,
+  Download,
+  Calendar,
+  UserCheck,
+  AlertTriangle,
+  Star,
+  Trophy,
+  Zap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-// Types
-interface ReferralTier {
-  id: string
-  referralsRequired: number
-  rewardType: 'percentage' | 'credit' | 'custom'
-  rewardAmount: number
-  rewardDescription: string
-  color: string
-  icon: 'crown' | 'star' | 'trophy' | 'zap'
-}
-
-interface FraudGuardSettings {
-  perIpLimit: number
-  perIpTimeWindow: number
-  emailDomainBlacklist: string[]
-  cooldownPeriod: number
-  requireEmailVerification: boolean
-  minimumAccountAge: number
-  suspiciousPatternDetection: boolean
-}
-
-// Mock data
-const defaultTiers: ReferralTier[] = [
-  {
-    id: '1',
-    referralsRequired: 3,
-    rewardType: 'percentage',
-    rewardAmount: 10,
-    rewardDescription: '10% off next purchase',
-    color: '#10b981',
-    icon: 'star',
-  },
-  {
-    id: '2',
-    referralsRequired: 5,
-    rewardType: 'credit',
-    rewardAmount: 25,
-    rewardDescription: '$25 account credit',
-    color: '#3b82f6',
-    icon: 'trophy',
-  },
-  {
-    id: '3',
-    referralsRequired: 10,
-    rewardType: 'custom',
-    rewardAmount: 0,
-    rewardDescription: 'Exclusive swag pack',
-    color: '#8b5cf6',
-    icon: 'crown',
-  },
-]
-
-const mockStats = {
-  totalReferrals: 1247,
-  activeReferrers: 423,
-  conversionRate: 32.5,
-  avgReferralsPerUser: 2.95,
-  fraudulentBlocked: 87,
-}
-
 export default function ReferralsPage() {
-  const [tiers, setTiers] = React.useState<ReferralTier[]>(defaultTiers)
+  const {
+    referralTiers,
+    referrals,
+    referralSettings,
+    users,
+    addReferralTier,
+    updateReferralTier,
+    deleteReferralTier,
+    reorderReferralTiers,
+    updateReferralSettings,
+    generateReferralCode,
+  } = useDemoStore()
+
   const [editingTier, setEditingTier] = React.useState<string | null>(null)
   const [showAdvancedFraud, setShowAdvancedFraud] = React.useState(false)
   const [testMode, setTestMode] = React.useState(true)
   const [hasChanges, setHasChanges] = React.useState(false)
-
-  const [fraudSettings, setFraudSettings] = React.useState<FraudGuardSettings>({
-    perIpLimit: 5,
-    perIpTimeWindow: 24,
-    emailDomainBlacklist: ['temp-mail.org', 'guerrillamail.com'],
-    cooldownPeriod: 7,
-    requireEmailVerification: true,
-    minimumAccountAge: 0,
-    suspiciousPatternDetection: true,
-  })
-
   const [newBlacklistDomain, setNewBlacklistDomain] = React.useState('')
+  const [selectedTimeRange, setSelectedTimeRange] = React.useState('30d')
+
+  // Calculate real-time stats from store data
+  const stats = React.useMemo(() => {
+    const totalReferrals = referrals.length
+    const activeReferrers = new Set(referrals.map((r) => r.referrerId)).size
+    const completedReferrals = referrals.filter(
+      (r) => r.status === 'completed'
+    ).length
+    const conversionRate =
+      totalReferrals > 0 ? (completedReferrals / totalReferrals) * 100 : 0
+    const avgReferralsPerUser =
+      activeReferrers > 0 ? completedReferrals / activeReferrers : 0
+    const fraudBlocked = referrals.filter((r) => r.status === 'fraud').length
+
+    return {
+      totalReferrals,
+      activeReferrers,
+      conversionRate: Math.round(conversionRate * 10) / 10,
+      avgReferralsPerUser: Math.round(avgReferralsPerUser * 100) / 100,
+      fraudulentBlocked: fraudBlocked,
+    }
+  }, [referrals])
+
+  // Get top referrers
+  const topReferrers = React.useMemo(() => {
+    const referrerStats = referrals.reduce(
+      (acc, referral) => {
+        if (!acc[referral.referrerId]) {
+          acc[referral.referrerId] = {
+            userId: referral.referrerId,
+            total: 0,
+            completed: 0,
+            pending: 0,
+            fraud: 0,
+          }
+        }
+        acc[referral.referrerId].total++
+        acc[referral.referrerId][referral.status]++
+        return acc
+      },
+      {} as Record<string, any>
+    )
+
+    return Object.values(referrerStats)
+      .map((stats: any) => {
+        const user = users.find((u) => u.id === stats.userId)
+        return {
+          ...stats,
+          user,
+          conversionRate:
+            stats.total > 0 ? (stats.completed / stats.total) * 100 : 0,
+        }
+      })
+      .filter((stats) => stats.user)
+      .sort((a, b) => b.completed - a.completed)
+      .slice(0, 10)
+  }, [referrals, users])
 
   const handleAddTier = () => {
-    const newTier: ReferralTier = {
-      id: Date.now().toString(),
+    const newTier: Omit<ReferralTier, 'id' | 'createdAt'> = {
+      name: `Tier ${referralTiers.length + 1}`,
       referralsRequired:
-        tiers.length > 0 ? tiers[tiers.length - 1].referralsRequired + 5 : 1,
+        referralTiers.length > 0
+          ? referralTiers[referralTiers.length - 1].referralsRequired + 5
+          : 1,
       rewardType: 'percentage',
       rewardAmount: 5,
-      rewardDescription: '5% off',
+      rewardDescription: '5% off next purchase',
       color: '#6b7280',
       icon: 'star',
+      isActive: true,
     }
-    setTiers([...tiers, newTier])
-    setEditingTier(newTier.id)
+    addReferralTier(newTier)
+    setEditingTier(referralTiers.length.toString()) // Will be the new tier's index
     setHasChanges(true)
   }
 
   const handleDeleteTier = (id: string) => {
-    setTiers(tiers.filter((tier) => tier.id !== id))
+    deleteReferralTier(id)
     setHasChanges(true)
     toast({
       title: 'Tier deleted',
       description: 'The referral tier has been removed.',
-      action: (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => window.location.reload()}
-        >
-          Undo
-        </Button>
-      ),
     })
   }
 
   const handleUpdateTier = (id: string, updates: Partial<ReferralTier>) => {
-    setTiers(
-      tiers.map((tier) => (tier.id === id ? { ...tier, ...updates } : tier))
-    )
-    setHasChanges(true)
-  }
-
-  const handleReorderTiers = (fromIndex: number, toIndex: number) => {
-    const newTiers = [...tiers]
-    const [movedTier] = newTiers.splice(fromIndex, 1)
-    newTiers.splice(toIndex, 0, movedTier)
-    setTiers(newTiers)
+    updateReferralTier(id, updates)
     setHasChanges(true)
   }
 
   const handleAddBlacklistDomain = () => {
     if (
       newBlacklistDomain &&
-      !fraudSettings.emailDomainBlacklist.includes(newBlacklistDomain)
+      !referralSettings.fraudSettings.emailDomainBlacklist.includes(
+        newBlacklistDomain
+      )
     ) {
-      setFraudSettings({
-        ...fraudSettings,
-        emailDomainBlacklist: [
-          ...fraudSettings.emailDomainBlacklist,
-          newBlacklistDomain,
-        ],
+      updateReferralSettings({
+        fraudSettings: {
+          ...referralSettings.fraudSettings,
+          emailDomainBlacklist: [
+            ...referralSettings.fraudSettings.emailDomainBlacklist,
+            newBlacklistDomain,
+          ],
+        },
       })
       setNewBlacklistDomain('')
       setHasChanges(true)
@@ -218,11 +217,14 @@ export default function ReferralsPage() {
   }
 
   const handleRemoveBlacklistDomain = (domain: string) => {
-    setFraudSettings({
-      ...fraudSettings,
-      emailDomainBlacklist: fraudSettings.emailDomainBlacklist.filter(
-        (d) => d !== domain
-      ),
+    updateReferralSettings({
+      fraudSettings: {
+        ...referralSettings.fraudSettings,
+        emailDomainBlacklist:
+          referralSettings.fraudSettings.emailDomainBlacklist.filter(
+            (d) => d !== domain
+          ),
+      },
     })
     setHasChanges(true)
   }
@@ -235,61 +237,104 @@ export default function ReferralsPage() {
     setHasChanges(false)
   }
 
+  const handleCopyReferralLink = (userId: string) => {
+    const code = generateReferralCode(userId)
+    const link = `https://app.questlaunch.com/ref/${code}`
+    navigator.clipboard.writeText(link)
+    toast({
+      title: 'Referral link copied!',
+      description: 'Share this link to start earning rewards.',
+    })
+  }
+
+  const getIconComponent = (iconName: string) => {
+    switch (iconName) {
+      case 'crown':
+        return Crown
+      case 'star':
+        return Star
+      case 'trophy':
+        return Trophy
+      case 'zap':
+        return Zap
+      default:
+        return Target
+    }
+  }
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'default'
+      case 'pending':
+        return 'secondary'
+      case 'fraud':
+        return 'destructive'
+      case 'expired':
+        return 'outline'
+      default:
+        return 'secondary'
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <h1 className="mb-2 text-3xl font-bold">Referrals</h1>
-      <SectionHeader
-        title="Referral System"
-        description="Configure tiers, rewards, and fraud-guard limits"
-        action={
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="test-mode" className="text-sm">
-                Test Mode
-              </Label>
-              <Switch
-                id="test-mode"
-                checked={testMode}
-                onCheckedChange={setTestMode}
-              />
-            </div>
-            <Button onClick={handleSave} disabled={!hasChanges}>
-              <Save className="mr-2 h-4 w-4" />
-              Save Changes
-            </Button>
-          </div>
-        }
-      />
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="mb-2 text-3xl font-bold">Referrals</h1>
+          <SectionHeader
+            title="Referral System"
+            description="Manage tiers, track performance, and prevent fraud with advanced controls"
+          />
+        </div>
 
-      {/* Stats Overview */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Label htmlFor="test-mode" className="text-sm">
+              Test Mode
+            </Label>
+            <Switch
+              id="test-mode"
+              checked={testMode}
+              onCheckedChange={setTestMode}
+            />
+          </div>
+          <Button onClick={handleSave} disabled={!hasChanges}>
+            <Save className="mr-2 h-4 w-4" />
+            Save Changes
+          </Button>
+        </div>
+      </div>
+
+      {/* Enhanced Stats Overview */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Users className="h-4 w-4" />
               Total Referrals
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {mockStats.totalReferrals.toLocaleString()}
+              {stats.totalReferrals.toLocaleString()}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               <TrendingUp className="mr-1 inline h-3 w-3 text-green-500" />
-              +23% from last month
+              Live tracking
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <UserCheck className="h-4 w-4" />
               Active Referrers
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {mockStats.activeReferrers}
-            </div>
+            <div className="text-2xl font-bold">{stats.activeReferrers}</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Currently referring
             </p>
@@ -298,14 +343,13 @@ export default function ReferralsPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Target className="h-4 w-4" />
               Conversion Rate
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {mockStats.conversionRate}%
-            </div>
+            <div className="text-2xl font-bold">{stats.conversionRate}%</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Referral to signup
             </p>
@@ -314,13 +358,14 @@ export default function ReferralsPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Gift className="h-4 w-4" />
               Avg per User
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {mockStats.avgReferralsPerUser}
+              {stats.avgReferralsPerUser}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               Successful referrals
@@ -330,24 +375,35 @@ export default function ReferralsPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Shield className="h-4 w-4" />
               Fraud Blocked
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">
-              {mockStats.fraudulentBlocked}
+              {stats.fraudulentBlocked}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">This month</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {stats.fraudulentBlocked > 0 ? 'Threats detected' : 'All clear'}
+            </p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="tiers" className="space-y-4">
+      <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
+          <TabsTrigger value="overview" className="gap-1.5">
+            <Users className="h-4 w-4" />
+            Overview
+          </TabsTrigger>
           <TabsTrigger value="tiers" className="gap-1.5">
             <Gift className="h-4 w-4" />
             Reward Tiers
+          </TabsTrigger>
+          <TabsTrigger value="tracking" className="gap-1.5">
+            <Eye className="h-4 w-4" />
+            Tracking
           </TabsTrigger>
           <TabsTrigger value="fraud" className="gap-1.5">
             <Shield className="h-4 w-4" />
@@ -359,6 +415,119 @@ export default function ReferralsPage() {
           </TabsTrigger>
         </TabsList>
 
+        {/* Overview Tab */}
+        <TabsContent value="overview" className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {/* Top Referrers */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Top Referrers</CardTitle>
+                <CardDescription>
+                  Users driving the most successful referrals
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {topReferrers.length === 0 ? (
+                    <div className="py-8 text-center text-muted-foreground">
+                      <Users className="mx-auto mb-2 h-8 w-8 opacity-50" />
+                      <p>No referrals yet</p>
+                      <p className="text-xs">
+                        Referrers will appear here once they start sharing
+                      </p>
+                    </div>
+                  ) : (
+                    topReferrers.map((referrer, index) => (
+                      <div
+                        key={referrer.userId}
+                        className="flex items-center justify-between rounded-lg border p-3"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
+                            #{index + 1}
+                          </div>
+                          <div>
+                            <p className="font-medium">{referrer.user.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {referrer.user.email}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="default">
+                              {referrer.completed} completed
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                handleCopyReferralLink(referrer.userId)
+                              }
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {referrer.conversionRate.toFixed(1)}% conversion
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Recent Activity */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Referrals</CardTitle>
+                <CardDescription>
+                  Latest referral activity and status updates
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[300px]">
+                  <div className="space-y-3">
+                    {referrals.slice(0, 10).map((referral) => {
+                      const referrer = users.find(
+                        (u) => u.id === referral.referrerId
+                      )
+                      return (
+                        <div
+                          key={referral.id}
+                          className="flex items-center justify-between rounded-lg border p-3"
+                        >
+                          <div>
+                            <p className="font-medium">
+                              {referrer?.name || 'Unknown User'}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              → {referral.refereeEmail}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(
+                                referral.createdAt
+                              ).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <Badge
+                            variant={getStatusBadgeVariant(referral.status)}
+                          >
+                            {referral.status}
+                          </Badge>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Tiers Tab */}
         <TabsContent value="tiers" className="space-y-4">
           <Card>
             <CardHeader>
@@ -376,7 +545,7 @@ export default function ReferralsPage() {
               </div>
             </CardHeader>
             <CardContent>
-              {tiers.length === 0 ? (
+              {referralTiers.length === 0 ? (
                 <div className="py-8 text-center text-muted-foreground">
                   <Gift className="mx-auto mb-4 h-12 w-12 opacity-20" />
                   <p>No referral tiers configured</p>
@@ -385,134 +554,132 @@ export default function ReferralsPage() {
               ) : (
                 <div className="space-y-2">
                   <AnimatePresence>
-                    {tiers.map((tier, index) => (
-                      <motion.div
-                        key={tier.id}
-                        layout
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, x: -100 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div
-                          className={cn(
-                            'group relative rounded-lg border p-4 transition-all',
-                            editingTier === tier.id && 'ring-2 ring-primary'
-                          )}
+                    {referralTiers.map((tier, index) => {
+                      const IconComponent = getIconComponent(tier.icon)
+                      return (
+                        <motion.div
+                          key={tier.id}
+                          layout
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, x: -100 }}
+                          transition={{ duration: 0.2 }}
                         >
-                          <div className="flex items-start gap-4">
-                            {/* Drag Handle */}
-                            <div className="cursor-move pt-1 opacity-0 transition-opacity group-hover:opacity-100">
-                              <GripVertical className="h-5 w-5 text-muted-foreground" />
-                            </div>
+                          <div
+                            className={cn(
+                              'group relative rounded-lg border p-4 transition-all',
+                              editingTier === tier.id && 'ring-2 ring-primary',
+                              !tier.isActive && 'opacity-50'
+                            )}
+                          >
+                            <div className="flex items-start gap-4">
+                              {/* Drag Handle */}
+                              <div className="cursor-move pt-1 opacity-0 transition-opacity group-hover:opacity-100">
+                                <GripVertical className="h-5 w-5 text-muted-foreground" />
+                              </div>
 
-                            {/* Tier Badge */}
-                            <div
-                              className="flex h-12 w-12 items-center justify-center rounded-full"
-                              style={{ backgroundColor: `${tier.color}20` }}
-                            >
-                              {tier.icon === 'crown' && (
-                                <Crown
+                              {/* Tier Badge */}
+                              <div
+                                className="flex h-12 w-12 items-center justify-center rounded-full"
+                                style={{ backgroundColor: `${tier.color}20` }}
+                              >
+                                <IconComponent
                                   className="h-6 w-6"
                                   style={{ color: tier.color }}
                                 />
-                              )}
-                              {tier.icon === 'star' && (
-                                <Target
-                                  className="h-6 w-6"
-                                  style={{ color: tier.color }}
-                                />
-                              )}
-                              {tier.icon === 'trophy' && (
-                                <Gift
-                                  className="h-6 w-6"
-                                  style={{ color: tier.color }}
-                                />
-                              )}
-                              {tier.icon === 'zap' && (
-                                <Users
-                                  className="h-6 w-6"
-                                  style={{ color: tier.color }}
-                                />
-                              )}
-                            </div>
+                              </div>
 
-                            {/* Tier Details */}
-                            <div className="flex-1 space-y-3">
-                              {editingTier === tier.id ? (
-                                <>
-                                  <div className="grid gap-3 sm:grid-cols-2">
-                                    <div className="space-y-2">
-                                      <Label>Referrals Required</Label>
-                                      <Input
-                                        type="number"
-                                        min={1}
-                                        value={tier.referralsRequired}
-                                        onChange={(e) =>
-                                          handleUpdateTier(tier.id, {
-                                            referralsRequired:
-                                              parseInt(e.target.value) || 1,
-                                          })
-                                        }
-                                      />
+                              {/* Tier Details */}
+                              <div className="flex-1 space-y-3">
+                                {editingTier === tier.id ? (
+                                  <>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                      <div className="space-y-2">
+                                        <Label>Tier Name</Label>
+                                        <Input
+                                          value={tier.name}
+                                          onChange={(e) =>
+                                            handleUpdateTier(tier.id, {
+                                              name: e.target.value,
+                                            })
+                                          }
+                                          placeholder="e.g., Bronze Tier"
+                                        />
+                                      </div>
+                                      <div className="space-y-2">
+                                        <Label>Referrals Required</Label>
+                                        <Input
+                                          type="number"
+                                          min={1}
+                                          value={tier.referralsRequired}
+                                          onChange={(e) =>
+                                            handleUpdateTier(tier.id, {
+                                              referralsRequired:
+                                                parseInt(e.target.value) || 1,
+                                            })
+                                          }
+                                        />
+                                      </div>
                                     </div>
-                                    <div className="space-y-2">
-                                      <Label>Reward Type</Label>
-                                      <Select
-                                        value={tier.rewardType}
-                                        onValueChange={(value: any) =>
-                                          handleUpdateTier(tier.id, {
-                                            rewardType: value,
-                                          })
-                                        }
-                                      >
-                                        <SelectTrigger>
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          <SelectItem value="percentage">
-                                            <div className="flex items-center gap-2">
-                                              <Percent className="h-4 w-4" />
-                                              Percentage Off
-                                            </div>
-                                          </SelectItem>
-                                          <SelectItem value="credit">
-                                            <div className="flex items-center gap-2">
-                                              <DollarSign className="h-4 w-4" />
-                                              Account Credit
-                                            </div>
-                                          </SelectItem>
-                                          <SelectItem value="custom">
-                                            <div className="flex items-center gap-2">
-                                              <Package className="h-4 w-4" />
-                                              Custom Reward
-                                            </div>
-                                          </SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  </div>
-                                  <div className="grid gap-3 sm:grid-cols-2">
-                                    <div className="space-y-2">
-                                      <Label>
-                                        {tier.rewardType === 'percentage'
-                                          ? 'Discount %'
-                                          : tier.rewardType === 'credit'
-                                            ? 'Credit Amount'
-                                            : 'Reward Value'}
-                                      </Label>
-                                      <Input
-                                        type="number"
-                                        min={0}
-                                        value={tier.rewardAmount}
-                                        onChange={(e) =>
-                                          handleUpdateTier(tier.id, {
-                                            rewardAmount:
-                                              parseFloat(e.target.value) || 0,
-                                          })
-                                        }
-                                        disabled={tier.rewardType === 'custom'}
-                                      />
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                      <div className="space-y-2">
+                                        <Label>Reward Type</Label>
+                                        <Select
+                                          value={tier.rewardType}
+                                          onValueChange={(value: any) =>
+                                            handleUpdateTier(tier.id, {
+                                              rewardType: value,
+                                            })
+                                          }
+                                        >
+                                          <SelectTrigger>
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            <SelectItem value="percentage">
+                                              <div className="flex items-center gap-2">
+                                                <Percent className="h-4 w-4" />
+                                                Percentage Off
+                                              </div>
+                                            </SelectItem>
+                                            <SelectItem value="credit">
+                                              <div className="flex items-center gap-2">
+                                                <DollarSign className="h-4 w-4" />
+                                                Account Credit
+                                              </div>
+                                            </SelectItem>
+                                            <SelectItem value="custom">
+                                              <div className="flex items-center gap-2">
+                                                <Package className="h-4 w-4" />
+                                                Custom Reward
+                                              </div>
+                                            </SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                      </div>
+                                      <div className="space-y-2">
+                                        <Label>
+                                          {tier.rewardType === 'percentage'
+                                            ? 'Discount %'
+                                            : tier.rewardType === 'credit'
+                                              ? 'Credit Amount'
+                                              : 'Reward Value'}
+                                        </Label>
+                                        <Input
+                                          type="number"
+                                          min={0}
+                                          value={tier.rewardAmount}
+                                          onChange={(e) =>
+                                            handleUpdateTier(tier.id, {
+                                              rewardAmount:
+                                                parseFloat(e.target.value) || 0,
+                                            })
+                                          }
+                                          disabled={
+                                            tier.rewardType === 'custom'
+                                          }
+                                        />
+                                      </div>
                                     </div>
                                     <div className="space-y-2">
                                       <Label>Description</Label>
@@ -526,77 +693,101 @@ export default function ReferralsPage() {
                                         placeholder="e.g., 10% off next purchase"
                                       />
                                     </div>
+                                  </>
+                                ) : (
+                                  <div className="flex items-center justify-between">
+                                    <div>
+                                      <h4 className="flex items-center gap-2 font-medium">
+                                        {tier.name}
+                                        {!tier.isActive && (
+                                          <Badge
+                                            variant="outline"
+                                            className="text-xs"
+                                          >
+                                            Inactive
+                                          </Badge>
+                                        )}
+                                      </h4>
+                                      <p className="text-sm text-muted-foreground">
+                                        {tier.referralsRequired}{' '}
+                                        {tier.referralsRequired === 1
+                                          ? 'referral'
+                                          : 'referrals'}{' '}
+                                        required
+                                      </p>
+                                      <p className="text-sm text-muted-foreground">
+                                        {tier.rewardDescription}
+                                      </p>
+                                    </div>
+                                    <Badge variant="secondary">
+                                      {tier.rewardType === 'percentage' &&
+                                        `${tier.rewardAmount}% OFF`}
+                                      {tier.rewardType === 'credit' &&
+                                        `$${tier.rewardAmount}`}
+                                      {tier.rewardType === 'custom' && 'CUSTOM'}
+                                    </Badge>
                                   </div>
-                                </>
-                              ) : (
-                                <div className="flex items-center justify-between">
-                                  <div>
-                                    <h4 className="font-medium">
-                                      {tier.referralsRequired}{' '}
-                                      {tier.referralsRequired === 1
-                                        ? 'Referral'
-                                        : 'Referrals'}
-                                    </h4>
-                                    <p className="mt-0.5 text-sm text-muted-foreground">
-                                      {tier.rewardDescription}
-                                    </p>
-                                  </div>
-                                  <Badge variant="secondary">
-                                    {tier.rewardType === 'percentage' &&
-                                      `${tier.rewardAmount}% OFF`}
-                                    {tier.rewardType === 'credit' &&
-                                      `$${tier.rewardAmount}`}
-                                    {tier.rewardType === 'custom' && 'CUSTOM'}
-                                  </Badge>
-                                </div>
-                              )}
-                            </div>
+                                )}
+                              </div>
 
-                            {/* Actions */}
-                            <div className="flex items-center gap-1">
-                              {editingTier === tier.id ? (
-                                <>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    onClick={() => setEditingTier(null)}
-                                  >
-                                    <Check className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    onClick={() => {
-                                      setTiers(defaultTiers)
-                                      setEditingTier(null)
-                                    }}
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              ) : (
-                                <>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    onClick={() => setEditingTier(tier.id)}
-                                  >
-                                    <Eye className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    onClick={() => handleDeleteTier(tier.id)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              )}
+                              {/* Actions */}
+                              <div className="flex items-center gap-1">
+                                {editingTier === tier.id ? (
+                                  <>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => setEditingTier(null)}
+                                    >
+                                      <Check className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => setEditingTier(null)}
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => setEditingTier(tier.id)}
+                                    >
+                                      <Eye className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        handleUpdateTier(tier.id, {
+                                          isActive: !tier.isActive,
+                                        })
+                                      }
+                                    >
+                                      {tier.isActive ? (
+                                        <EyeOff className="h-4 w-4" />
+                                      ) : (
+                                        <Eye className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => handleDeleteTier(tier.id)}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </motion.div>
-                    ))}
+                        </motion.div>
+                      )
+                    })}
                   </AnimatePresence>
                 </div>
               )}
@@ -604,6 +795,116 @@ export default function ReferralsPage() {
           </Card>
         </TabsContent>
 
+        {/* Tracking Tab */}
+        <TabsContent value="tracking" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Referral Tracking</CardTitle>
+                  <CardDescription>
+                    Monitor all referral activity and performance
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={selectedTimeRange}
+                    onValueChange={setSelectedTimeRange}
+                  >
+                    <SelectTrigger className="w-[120px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="7d">Last 7 days</SelectItem>
+                      <SelectItem value="30d">Last 30 days</SelectItem>
+                      <SelectItem value="90d">Last 90 days</SelectItem>
+                      <SelectItem value="all">All time</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button variant="outline" size="sm">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Referrer</TableHead>
+                    <TableHead>Referee Email</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Referral Code</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead>Reward</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {referrals.map((referral) => {
+                    const referrer = users.find(
+                      (u) => u.id === referral.referrerId
+                    )
+                    return (
+                      <TableRow key={referral.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">
+                              {referrer?.name || 'Unknown'}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {referrer?.email}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{referral.refereeEmail}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={getStatusBadgeVariant(referral.status)}
+                          >
+                            {referral.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-mono text-sm">
+                          {referral.referralCode}
+                        </TableCell>
+                        <TableCell>
+                          {new Date(referral.createdAt).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          {referral.rewardClaimed ? (
+                            <div className="flex items-center gap-1 text-green-600">
+                              <Check className="h-3 w-3" />
+                              <span className="text-xs">
+                                {referral.rewardType === 'percentage' &&
+                                  `${referral.rewardAmount}%`}
+                                {referral.rewardType === 'credit' &&
+                                  `$${referral.rewardAmount}`}
+                                {referral.rewardType === 'custom' && 'Custom'}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              Pending
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="sm">
+                            <ExternalLink className="h-3 w-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Fraud Tab */}
         <TabsContent value="fraud" className="space-y-4">
           <Card>
             <CardHeader>
@@ -649,11 +950,13 @@ export default function ReferralsPage() {
                         type="number"
                         min={1}
                         max={50}
-                        value={fraudSettings.perIpLimit}
+                        value={referralSettings.fraudSettings.perIpLimit}
                         onChange={(e) => {
-                          setFraudSettings({
-                            ...fraudSettings,
-                            perIpLimit: parseInt(e.target.value) || 1,
+                          updateReferralSettings({
+                            fraudSettings: {
+                              ...referralSettings.fraudSettings,
+                              perIpLimit: parseInt(e.target.value) || 1,
+                            },
                           })
                           setHasChanges(true)
                         }}
@@ -686,11 +989,13 @@ export default function ReferralsPage() {
                         type="number"
                         min={1}
                         max={168}
-                        value={fraudSettings.perIpTimeWindow}
+                        value={referralSettings.fraudSettings.perIpTimeWindow}
                         onChange={(e) => {
-                          setFraudSettings({
-                            ...fraudSettings,
-                            perIpTimeWindow: parseInt(e.target.value) || 1,
+                          updateReferralSettings({
+                            fraudSettings: {
+                              ...referralSettings.fraudSettings,
+                              perIpTimeWindow: parseInt(e.target.value) || 1,
+                            },
                           })
                           setHasChanges(true)
                         }}
@@ -707,15 +1012,17 @@ export default function ReferralsPage() {
                   <div className="flex items-center justify-between">
                     <Label>Cooldown Period</Label>
                     <span className="text-sm text-muted-foreground">
-                      {fraudSettings.cooldownPeriod} days
+                      {referralSettings.fraudSettings.cooldownPeriod} days
                     </span>
                   </div>
                   <Slider
-                    value={[fraudSettings.cooldownPeriod]}
+                    value={[referralSettings.fraudSettings.cooldownPeriod]}
                     onValueChange={([value]) => {
-                      setFraudSettings({
-                        ...fraudSettings,
-                        cooldownPeriod: value,
+                      updateReferralSettings({
+                        fraudSettings: {
+                          ...referralSettings.fraudSettings,
+                          cooldownPeriod: value,
+                        },
                       })
                       setHasChanges(true)
                     }}
@@ -759,24 +1066,26 @@ export default function ReferralsPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {fraudSettings.emailDomainBlacklist.map((domain) => (
-                    <Badge
-                      key={domain}
-                      variant="secondary"
-                      className="gap-1 pr-1"
-                    >
-                      <Ban className="h-3 w-3" />
-                      {domain}
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="ml-1 h-4 w-4 hover:bg-destructive/20"
-                        onClick={() => handleRemoveBlacklistDomain(domain)}
+                  {referralSettings.fraudSettings.emailDomainBlacklist.map(
+                    (domain) => (
+                      <Badge
+                        key={domain}
+                        variant="secondary"
+                        className="gap-1 pr-1"
                       >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  ))}
+                        <Ban className="h-3 w-3" />
+                        {domain}
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="ml-1 h-4 w-4 hover:bg-destructive/20"
+                          onClick={() => handleRemoveBlacklistDomain(domain)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    )
+                  )}
                 </div>
               </div>
 
@@ -821,11 +1130,16 @@ export default function ReferralsPage() {
                           </div>
                           <Switch
                             id="email-verification"
-                            checked={fraudSettings.requireEmailVerification}
+                            checked={
+                              referralSettings.fraudSettings
+                                .requireEmailVerification
+                            }
                             onCheckedChange={(checked) => {
-                              setFraudSettings({
-                                ...fraudSettings,
-                                requireEmailVerification: checked,
+                              updateReferralSettings({
+                                fraudSettings: {
+                                  ...referralSettings.fraudSettings,
+                                  requireEmailVerification: checked,
+                                },
                               })
                               setHasChanges(true)
                             }}
@@ -843,11 +1157,16 @@ export default function ReferralsPage() {
                           </div>
                           <Switch
                             id="pattern-detection"
-                            checked={fraudSettings.suspiciousPatternDetection}
+                            checked={
+                              referralSettings.fraudSettings
+                                .suspiciousPatternDetection
+                            }
                             onCheckedChange={(checked) => {
-                              setFraudSettings({
-                                ...fraudSettings,
-                                suspiciousPatternDetection: checked,
+                              updateReferralSettings({
+                                fraudSettings: {
+                                  ...referralSettings.fraudSettings,
+                                  suspiciousPatternDetection: checked,
+                                },
                               })
                               setHasChanges(true)
                             }}
@@ -857,11 +1176,13 @@ export default function ReferralsPage() {
                         <div className="space-y-2">
                           <Label>Minimum Account Age</Label>
                           <Select
-                            value={fraudSettings.minimumAccountAge.toString()}
+                            value={referralSettings.fraudSettings.minimumAccountAge.toString()}
                             onValueChange={(value) => {
-                              setFraudSettings({
-                                ...fraudSettings,
-                                minimumAccountAge: parseInt(value),
+                              updateReferralSettings({
+                                fraudSettings: {
+                                  ...referralSettings.fraudSettings,
+                                  minimumAccountAge: parseInt(value),
+                                },
                               })
                               setHasChanges(true)
                             }}
@@ -888,18 +1209,18 @@ export default function ReferralsPage() {
               </div>
 
               {/* Fraud Alert */}
-              {mockStats.fraudulentBlocked > 50 && (
+              {stats.fraudulentBlocked > 0 && (
                 <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="mt-0.5 h-5 w-5 text-yellow-600" />
+                    <AlertTriangle className="mt-0.5 h-5 w-5 text-yellow-600" />
                     <div className="flex-1">
                       <h4 className="text-sm font-medium text-yellow-900">
-                        High fraud activity detected
+                        Fraud activity detected
                       </h4>
                       <p className="mt-1 text-sm text-yellow-700">
-                        {mockStats.fraudulentBlocked} referral attempts were
-                        blocked this month. Consider tightening your fraud
-                        prevention settings.
+                        {stats.fraudulentBlocked} referral attempts were
+                        blocked. Review your fraud prevention settings if this
+                        seems excessive.
                       </p>
                     </div>
                   </div>
@@ -909,6 +1230,7 @@ export default function ReferralsPage() {
           </Card>
         </TabsContent>
 
+        {/* Settings Tab */}
         <TabsContent value="settings" className="space-y-4">
           <Card>
             <CardHeader>
@@ -921,17 +1243,28 @@ export default function ReferralsPage() {
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Program Name</Label>
-                  <Input defaultValue="Refer a Friend" />
+                  <Input
+                    value={referralSettings.programName}
+                    onChange={(e) => {
+                      updateReferralSettings({ programName: e.target.value })
+                      setHasChanges(true)
+                    }}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Referral Link Prefix</Label>
                   <div className="flex">
                     <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
-                      app.fun.marketing/ref/
+                      app.questlaunch.com/ref/
                     </span>
                     <Input
                       className="rounded-l-none"
                       placeholder="custom-slug"
+                      value={referralSettings.customSlug || ''}
+                      onChange={(e) => {
+                        updateReferralSettings({ customSlug: e.target.value })
+                        setHasChanges(true)
+                      }}
                     />
                   </div>
                 </div>
@@ -944,7 +1277,15 @@ export default function ReferralsPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label>Cookie Duration</Label>
-                    <Select defaultValue="30">
+                    <Select
+                      value={referralSettings.cookieDuration.toString()}
+                      onValueChange={(value) => {
+                        updateReferralSettings({
+                          cookieDuration: parseInt(value),
+                        })
+                        setHasChanges(true)
+                      }}
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -959,7 +1300,13 @@ export default function ReferralsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Attribution Model</Label>
-                    <Select defaultValue="first-touch">
+                    <Select
+                      value={referralSettings.attributionModel}
+                      onValueChange={(value: any) => {
+                        updateReferralSettings({ attributionModel: value })
+                        setHasChanges(true)
+                      }}
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -985,7 +1332,20 @@ export default function ReferralsPage() {
                         Send confirmation when someone uses their referral link
                       </p>
                     </div>
-                    <Switch defaultChecked />
+                    <Switch
+                      checked={
+                        referralSettings.notifications.emailReferrerOnSuccess
+                      }
+                      onCheckedChange={(checked) => {
+                        updateReferralSettings({
+                          notifications: {
+                            ...referralSettings.notifications,
+                            emailReferrerOnSuccess: checked,
+                          },
+                        })
+                        setHasChanges(true)
+                      }}
+                    />
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
@@ -994,7 +1354,20 @@ export default function ReferralsPage() {
                         Send welcome email to newly referred users
                       </p>
                     </div>
-                    <Switch defaultChecked />
+                    <Switch
+                      checked={
+                        referralSettings.notifications.emailRefereeWelcome
+                      }
+                      onCheckedChange={(checked) => {
+                        updateReferralSettings({
+                          notifications: {
+                            ...referralSettings.notifications,
+                            emailRefereeWelcome: checked,
+                          },
+                        })
+                        setHasChanges(true)
+                      }}
+                    />
                   </div>
                 </div>
               </div>

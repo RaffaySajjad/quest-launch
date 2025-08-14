@@ -137,6 +137,7 @@ export default function DashboardPage() {
       <SectionHeader
         title="Dashboard"
         description="Monitor your quest-based marketing campaigns and user engagement"
+        data-tour="dashboard-welcome"
       />
 
       {/* Metrics Grid */}
