@@ -941,6 +941,7 @@ export const useDemoStore = create<DemoStore>()(
             userId: referral.referrerId,
             title: 'New referral sent',
             description: `Sent referral to ${referral.refereeEmail}`,
+            timestamp: new Date().toISOString(),
             metadata: { referralId: newReferral.id },
           })
         }
@@ -966,6 +967,7 @@ export const useDemoStore = create<DemoStore>()(
                 userId: referral.referrerId,
                 title: 'Referral completed',
                 description: `${referral.refereeEmail} joined successfully`,
+                timestamp: new Date().toISOString(),
                 metadata: { referralId: id },
               })
 
@@ -988,6 +990,7 @@ export const useDemoStore = create<DemoStore>()(
                   userId: referral.referrerId,
                   title: `Tier achieved: ${achievedTier.name}`,
                   description: achievedTier.rewardDescription,
+                  timestamp: new Date().toISOString(),
                   metadata: {
                     tierId: achievedTier.id,
                     referralCount: completedReferrals,

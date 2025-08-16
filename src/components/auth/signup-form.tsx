@@ -54,6 +54,7 @@ export function SignupForm({ onToggleMode, onSuccess }: Readonly<SignupFormProps
         email: formData.email,
         company: formData.company,
         password: formData.password,
+        acceptTerms: acceptTerms,
       })
       onSuccess?.()
     } catch (error) {
@@ -263,7 +264,7 @@ export function SignupForm({ onToggleMode, onSuccess }: Readonly<SignupFormProps
                 </Button>
               </div>
               {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                <p className="text-xs text-destructive">Passwords don't match</p>
+                <p className="text-xs text-destructive">Passwords don&apos;t match</p>
               )}
             </div>
 
@@ -271,7 +272,7 @@ export function SignupForm({ onToggleMode, onSuccess }: Readonly<SignupFormProps
               <Checkbox
                 id="terms"
                 checked={acceptTerms}
-                onCheckedChange={setAcceptTerms}
+                onCheckedChange={(checked) => setAcceptTerms(checked === true)}
               />
               <Label htmlFor="terms" className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 I agree to the{' '}

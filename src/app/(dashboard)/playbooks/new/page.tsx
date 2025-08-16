@@ -45,12 +45,8 @@ const playbookFormSchema = z.object({
     .string()
     .min(10, 'Description must be at least 10 characters')
     .max(500, 'Description too long'),
-  category: z.enum(['Launch', 'Feature', 'Referral', 'Content Marketing'], {
-    required_error: 'Please select a category',
-  }),
-  difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced'], {
-    required_error: 'Please select a difficulty level',
-  }),
+  category: z.enum(['Launch', 'Feature', 'Referral', 'Content Marketing']),
+  difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']),
   estimatedTime: z.string().min(1, 'Estimated time is required'),
   cover: z.string().min(1, 'Please select an emoji cover'),
   questTemplates: z.number().min(1, 'Must have at least 1 quest template').max(50, 'Maximum 50 quest templates'),
@@ -156,12 +152,12 @@ export default function NewPlaybookPage() {
         difficulty: data.difficulty,
         estimatedTime: data.estimatedTime,
         cover: data.cover,
-        questTemplates: data.questTemplates,
-        contentBlocks: data.contentBlocks,
-        widgets: data.widgets,
+        questTemplates: [],
+        contentBlocks: [],
+        widgetTemplates: [],
       }
 
-      addPlaybook(newPlaybook)
+      createPlaybook(newPlaybook)
 
       toast({
         title: 'Playbook created! 📚',
@@ -530,7 +526,7 @@ export default function NewPlaybookPage() {
 
                 {/* Content Summary */}
                 <div className="space-y-2">
-                  <h4 className="text-sm font-medium">What's Included</h4>
+                  <h4 className="text-sm font-medium">What&apos;s Included</h4>
                   <div className="space-y-1 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <Target className="h-3 w-3" />

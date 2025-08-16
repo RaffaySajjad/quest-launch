@@ -68,10 +68,14 @@ export function QuestEditForm({ quest, users, onSave, onCancel }: QuestEditFormP
       title: quest.title,
       description: quest.description,
       assigneeId: quest.assigneeId,
-      status: quest.status,
+      status: (['Backlog', 'In Progress', 'Review', 'Done'] as const).includes(quest.status as any)
+        ? (quest.status as 'Backlog' | 'In Progress' | 'Review' | 'Done')
+        : 'Backlog',
       xp: quest.xp,
       dueDate: quest.dueDate,
-      priority: quest.priority,
+      priority: (['Low', 'Medium', 'High'] as const).includes(quest.priority as any)
+        ? (quest.priority as 'Low' | 'Medium' | 'High')
+        : 'Medium',
       tags: quest.tags || [],
     },
     mode: 'onChange',
@@ -196,7 +200,7 @@ export function QuestEditForm({ quest, users, onSave, onCancel }: QuestEditFormP
           <Label>Status</Label>
           <Select
             value={watchedValues.status}
-            onValueChange={(value) => form.setValue('status', value as Quest['status'])}
+            onValueChange={(value) => form.setValue('status', value as 'Backlog' | 'In Progress' | 'Review' | 'Done')}
           >
             <SelectTrigger>
               <SelectValue>
@@ -273,7 +277,7 @@ export function QuestEditForm({ quest, users, onSave, onCancel }: QuestEditFormP
           <Label>Priority</Label>
           <Select
             value={watchedValues.priority}
-            onValueChange={(value) => form.setValue('priority', value as Quest['priority'])}
+            onValueChange={(value) => form.setValue('priority', value as 'Low' | 'Medium' | 'High')}
           >
             <SelectTrigger>
               <SelectValue>

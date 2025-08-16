@@ -105,6 +105,7 @@ export function QuestCreateForm({
       ...data,
       campaignId: campaign.id,
       status: initialStatus,
+      createdBy: 'system',
     }
     onSave(quest)
   }
@@ -270,7 +271,7 @@ export function QuestCreateForm({
           <Label>Priority</Label>
           <Select
             value={watchedValues.priority}
-            onValueChange={(value) => form.setValue('priority', value as Quest['priority'])}
+            onValueChange={(value) => form.setValue('priority', value as 'Low' | 'Medium' | 'High')}
           >
             <SelectTrigger>
               <SelectValue>

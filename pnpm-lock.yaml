@@ -95,6 +95,9 @@ importers:
       geist:
         specifier: ^1.4.2
         version: 1.4.2(next@15.4.6(@babel/core@7.28.0)(@playwright/test@1.54.2)(react-dom@19.1.1(react@19.1.1))(react@19.1.1))
+      immer:
+        specifier: ~10.1.1
+        version: 10.1.1
       lucide-react:
         specifier: ^0.539.0
         version: 0.539.0(react@19.1.1)

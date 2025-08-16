@@ -73,7 +73,7 @@ export function LoginForm({ onToggleMode, onSuccess }: Readonly<LoginFormProps>)
           </CardDescription>
           {enableMocks && (
             <div className="mt-2 rounded-md bg-blue-50 dark:bg-blue-950/20 p-3 text-xs text-blue-800 dark:text-blue-200">
-              <strong>Demo credentials:</strong> Use any email with password "demo" or "password"
+              <strong>Demo credentials:</strong> Use any email with password &quot;demo&quot; or &quot;password&quot;
             </div>
           )}
         </CardHeader>
@@ -190,7 +190,7 @@ export function LoginForm({ onToggleMode, onSuccess }: Readonly<LoginFormProps>)
           </form>
 
           <div className="text-center text-sm text-muted-foreground">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <button
               type="button"
               className="text-primary hover:underline font-medium"

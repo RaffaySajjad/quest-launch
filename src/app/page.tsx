@@ -890,7 +890,7 @@ export default function Home() {
                   <code>{`<!-- QuestLaunch Widget -->
 <script>
   (function() {
-    const script = document.createElement('script');
+    const script = document.createElement(\'script\');
     script.src = 'https://cdn.questlaunch.com/widget.js';
     script.dataset.config = JSON.stringify({
       type: 'challenge',
@@ -902,7 +902,7 @@ export default function Home() {
 </script>`}</code>
                 </pre>
                 <div className="mt-4 text-sm text-muted-foreground">
-                  That's it! Your widget will appear on your website
+                  That&apos;s it! Your widget will appear on your website
                   automatically.
                 </div>
               </Card>
@@ -1068,7 +1068,7 @@ export default function Home() {
                     </div>
 
                     <blockquote className="mb-6 text-muted-foreground">
-                      "{testimonial.quote}"
+                      &ldquo;{testimonial.quote}&rdquo;
                     </blockquote>
 
                     <div className="mb-4 grid grid-cols-3 gap-4 text-center">
@@ -1125,7 +1125,7 @@ export default function Home() {
               </h2>
 
               <p className="mx-auto mb-8 max-w-3xl text-lg text-muted-foreground">
-                Join hundreds of teams who've transformed their marketing with
+                Join hundreds of teams who&apos;ve transformed their marketing with
                 gamification. See <strong>340% engagement increases</strong> and{' '}
                 <strong>92% productivity boosts</strong> in your first month.
               </p>

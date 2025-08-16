@@ -319,18 +319,62 @@ export const useEnterpriseStore = create<EnterpriseStore>()(
         
         updateUserPreferences: (preferences) => set((state) => {
           if (state.currentUser) {
+            const existing = state.currentUser.preferences ?? {
+              theme: 'system',
+              density: 'comfortable',
+              emailNotifications: false,
+              desktopNotifications: true,
+              soundEnabled: true,
+              language: 'en',
+              dateFormat: 'MM/DD/YYYY',
+              timeFormat: '12h',
+              weekStartsOn: 0 as 0 | 1 | 6,
+              defaultView: 'board' as 'board' | 'list' | 'calendar' | undefined,
+            }
+
             state.currentUser.preferences = {
-              ...state.currentUser.preferences,
-              ...preferences,
+              theme: preferences.theme ?? existing.theme,
+              density: preferences.density ?? existing.density,
+              emailNotifications:
+                preferences.emailNotifications ?? existing.emailNotifications,
+              desktopNotifications:
+                preferences.desktopNotifications ??
+                existing.desktopNotifications,
+              soundEnabled: preferences.soundEnabled ?? existing.soundEnabled,
+              language: preferences.language ?? existing.language,
+              dateFormat: preferences.dateFormat ?? existing.dateFormat,
+              timeFormat: preferences.timeFormat ?? existing.timeFormat,
+              weekStartsOn: preferences.weekStartsOn ?? existing.weekStartsOn,
+              defaultView: preferences.defaultView ?? existing.defaultView,
             }
           }
         }),
         
         updateNotificationSettings: (settings) => set((state) => {
           if (state.currentUser) {
+            const existing = state.currentUser.notificationSettings ?? {
+              questCompleted: true,
+              questAssigned: true,
+              campaignUpdates: true,
+              weeklyReport: false,
+              achievementUnlocked: true,
+              mentionedInComment: true,
+              referralMilestone: true,
+            }
+
             state.currentUser.notificationSettings = {
-              ...state.currentUser.notificationSettings,
-              ...settings,
+              questCompleted:
+                settings.questCompleted ?? existing.questCompleted,
+              questAssigned: settings.questAssigned ?? existing.questAssigned,
+              campaignUpdates:
+                settings.campaignUpdates ?? existing.campaignUpdates,
+              weeklyReport: settings.weeklyReport ?? existing.weeklyReport,
+              achievementUnlocked:
+                settings.achievementUnlocked ?? existing.achievementUnlocked,
+              mentionedInComment:
+                settings.mentionedInComment ?? existing.mentionedInComment,
+              referralMilestone:
+                settings.referralMilestone ?? existing.referralMilestone,
             }
           }
         }),

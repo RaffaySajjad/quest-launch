@@ -93,7 +93,7 @@ export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={user?.avatar} alt="User" />
                   <AvatarFallback>
-                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                    {user?.name?.split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>
                 </Avatar>
               </Button>
@@ -102,7 +102,7 @@ export function TopBar({ workspace = 'Acme Corp', onMenuClick }: TopBarProps) {
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-medium leading-none">
-                    {user?.firstName} {user?.lastName}
+                    {user?.name}
                   </p>
                   <p className="text-xs leading-none text-muted-foreground">
                     {user?.email}

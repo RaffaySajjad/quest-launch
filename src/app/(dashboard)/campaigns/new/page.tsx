@@ -61,9 +61,9 @@ const campaignFormSchema = z.object({
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().min(1, 'End date is required'),
   color: z.string().min(1, 'Please select a color'),
-  createQuestsFromPlaybook: z.boolean().default(true),
-  includeContentBlocks: z.boolean().default(true),
-  includeWidgetSuggestions: z.boolean().default(true),
+  createQuestsFromPlaybook: z.boolean(),
+  includeContentBlocks: z.boolean(),
+  includeWidgetSuggestions: z.boolean(),
 })
 
 type CampaignFormData = z.infer<typeof campaignFormSchema>
@@ -394,6 +394,7 @@ export default function NewCampaignPage() {
             assigneeId: '',
             dueDate,
             tags: [template.category],
+            createdBy: 'system',
           })
         })
       }

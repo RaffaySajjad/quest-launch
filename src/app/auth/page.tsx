@@ -13,6 +13,15 @@ import { motion } from 'framer-motion'
 
 export default function AuthPage() {
   const router = useRouter()
+  // Wrap useSearchParams usage in a Suspense boundary by splitting it into a child component
+  return (
+    <React.Suspense fallback={null}>
+      <AuthPageInner router={router} />
+    </React.Suspense>
+  )
+}
+
+function AuthPageInner({ router }: { router: ReturnType<typeof useRouter> }) {
   const searchParams = useSearchParams()
   const [mode, setMode] = React.useState<'login' | 'signup'>('login')
 

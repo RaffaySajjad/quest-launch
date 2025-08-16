@@ -370,7 +370,7 @@ export function AuthProviderEnterprise({ children }: Readonly<{ children: React.
         userId: user.id,
         type: 'system',
         title: 'Welcome back!',
-        message: `You've logged in successfully from ${deviceInfo?.browser} on ${deviceInfo?.os}`,
+        message: `You\'ve logged in successfully from ${deviceInfo?.browser} on ${deviceInfo?.os}`,
         priority: 'low',
         read: false,
       })
@@ -840,7 +840,7 @@ export function RequireAuth({
           <div className="text-6xl">⛔</div>
           <h2 className="text-2xl font-bold">Permission Denied</h2>
           <p className="text-muted-foreground">
-            You don't have permission to {permission.action} {permission.resource}.
+              You don&apos;t have permission to {permission.action} {permission.resource}.
           </p>
           <button
             onClick={() => router.push('/dashboard')}
