@@ -26,7 +26,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { toast } from '@/hooks/use-toast'
 import { triggerWidgetConfetti } from '@/lib/confetti'
-import { useDemoStore } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
 import {
   ArrowLeft,
   Palette,
@@ -184,7 +184,7 @@ const WidgetPreview = ({ watchedValues, device }: { watchedValues: WidgetFormDat
 
 export default function NewWidgetPage() {
   const router = useRouter()
-  const { addWidget } = useDemoStore()
+  const { createWidget } = useEnterpriseStore()
   const [device, setDevice] = React.useState<DeviceType>('desktop')
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
@@ -229,7 +229,7 @@ export default function NewWidgetPage() {
         },
       }
 
-      addWidget(newWidget)
+      createWidget(newWidget as any)
 
       triggerWidgetConfetti()
       toast({

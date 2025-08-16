@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { type Quest, type User } from '@/lib/store'
+import type { Quest, User } from '@/lib/store-types'
 import { Calendar, Target, Hash, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 

@@ -31,6 +31,7 @@ export function DemoBanner() {
   return (
     <AnimatePresence>
       <motion.div
+        key="demo-banner"
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -100, opacity: 0 }}
@@ -49,6 +50,7 @@ export function DemoBanner() {
               <AnimatePresence mode="wait">
                 {!isMinimized && (
                   <motion.div
+                    key={isMinimized ? 'min' : 'full'}
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
@@ -99,7 +101,7 @@ export function DemoBanner() {
       </motion.div>
       
       {/* Spacer to prevent content jump */}
-      <div className={cn('h-14', isMinimized ? 'h-10' : 'h-20')} />
+      <div key={`demo-banner-spacer-${isMinimized ? 'min' : 'full'}`} className={cn('h-14', isMinimized ? 'h-10' : 'h-20')} />
     </AnimatePresence>
   )
 }

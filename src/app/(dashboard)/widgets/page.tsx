@@ -24,7 +24,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { motion } from 'framer-motion'
-import { useDemoStore } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
 import { toast } from '@/hooks/use-toast'
 import {
   Plus,
@@ -56,7 +56,7 @@ const typeIcons = {
 
 export default function WidgetsPage() {
   const router = useRouter()
-  const { widgets, deleteWidget, publishWidget } = useDemoStore()
+  const { widgets, deleteWidget, publishWidget } = useEnterpriseStore()
   const [searchQuery, setSearchQuery] = React.useState('')
   const [selectedWidget, setSelectedWidget] = React.useState<string | null>(
     null

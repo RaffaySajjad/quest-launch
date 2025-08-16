@@ -22,7 +22,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { toast } from '@/hooks/use-toast'
-import { useDemoStore, type Playbook } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
+import type { Playbook } from '@/lib/store-types'
 import {
   ArrowLeft,
   BookOpen,
@@ -131,7 +132,7 @@ const timeEstimates = [
 
 export default function NewPlaybookPage() {
   const router = useRouter()
-  const { addPlaybook } = useDemoStore()
+  const { createPlaybook } = useEnterpriseStore()
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   const form = useForm<PlaybookFormData>({

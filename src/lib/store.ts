@@ -16,20 +16,21 @@ export interface Quest {
   title: string
   description: string
   assigneeId: string
-  status: 'Backlog' | 'In Progress' | 'Review' | 'Done'
+  status: 'Backlog' | 'In Progress' | 'Review' | 'Done' | 'Blocked'
   xp: number
   dueDate: string
   tags: string[]
   campaignId: string
-  priority: 'Low' | 'Medium' | 'High'
+  priority: 'Low' | 'Medium' | 'High' | 'Critical'
   createdAt: string
+  createdBy?: string
 }
 
 export interface Campaign {
   id: string
   name: string
-  type: 'Launch' | 'Feature' | 'Referral' | 'Content'
-  status: 'Active' | 'Paused' | 'Completed'
+  type: 'Launch' | 'Feature' | 'Referral' | 'Content' | 'Event' | 'Seasonal'
+  status: 'Active' | 'Paused' | 'Completed' | 'Draft' | 'Archived'
   startDate: string
   endDate: string
   color: string

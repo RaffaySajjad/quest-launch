@@ -79,6 +79,8 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { InteractiveTourRestartButton } from '@/components/interactive-tour'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
+import { useFeatureFlags } from '@/lib/feature-flags'
 
 // Integration status types
 type IntegrationStatus = 'connected' | 'disconnected' | 'error'
@@ -176,6 +178,8 @@ const densityOptions = [
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const { density, setDensity: setDensityContext } = useDensity()
+  const { users } = useEnterpriseStore()
+  const { enableMocks } = useFeatureFlags()
   const [workspaceName, setWorkspaceName] = React.useState('Acme Corp')
   const [workspaceDomain, setWorkspaceDomain] = React.useState('acme')
   const [brandColor, setBrandColor] = React.useState('#3b82f6')
@@ -348,44 +352,29 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold">Team Members</h3>
                 <div className="space-y-3">
-                  {[
-                    {
-                      name: 'John Doe',
-                      email: 'john@acme.com',
-                      role: 'Admin',
-                      avatar: '👤',
-                    },
-                    {
-                      name: 'Jane Smith',
-                      email: 'jane@acme.com',
-                      role: 'Editor',
-                      avatar: '👩',
-                    },
-                    {
-                      name: 'Bob Wilson',
-                      email: 'bob@acme.com',
-                      role: 'Viewer',
-                      avatar: '👨',
-                    },
-                  ].map((member, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-lg">
-                          {member.avatar}
+                  {users.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No team members yet.</p>
+                  ) : (
+                    users.map((member) => (
+                      <div
+                        key={member.id}
+                        className="flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-lg">
+                            {member.avatar || '👤'}
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">{member.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {member.email}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-medium">{member.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {member.email}
-                          </p>
-                        </div>
+                        <Badge variant="secondary">{member.role}</Badge>
                       </div>
-                      <Badge variant="secondary">{member.role}</Badge>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
                 <Button variant="outline" className="w-full">
                   <User className="mr-2 h-4 w-4" />
@@ -596,162 +585,182 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="integrations" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Connected Integrations</CardTitle>
-              <CardDescription>
-                Manage third-party services and API connections
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {['analytics', 'crm', 'communication', 'developer'].map(
-                  (category) => (
-                    <div key={category} className="space-y-3">
-                      <h3 className="text-sm font-semibold capitalize">
-                        {category}
-                      </h3>
-                      <div className="grid gap-3">
-                        {integrations
-                          .filter((i) => i.category === category)
-                          .map((integration) => (
-                            <motion.div
-                              key={integration.id}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              className="flex items-center justify-between rounded-lg border p-4"
-                            >
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                                  <integration.icon className="h-5 w-5" />
-                                </div>
-                                <div>
-                                  <p className="font-medium">
-                                    {integration.name}
-                                  </p>
-                                  <p className="text-sm text-muted-foreground">
-                                    {integration.description}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Badge
-                                  variant={
-                                    integration.status === 'connected'
-                                      ? 'secondary'
-                                      : integration.status === 'error'
-                                        ? 'destructive'
-                                        : 'outline'
-                                  }
+          {enableMocks ? (
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Connected Integrations</CardTitle>
+                  <CardDescription>
+                    Manage third-party services and API connections
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {['analytics', 'crm', 'communication', 'developer'].map(
+                      (category) => (
+                        <div key={category} className="space-y-3">
+                          <h3 className="text-sm font-semibold capitalize">
+                            {category}
+                          </h3>
+                          <div className="grid gap-3">
+                            {integrations
+                              .filter((i) => i.category === category)
+                              .map((integration) => (
+                                <motion.div
+                                  key={integration.id}
+                                  initial={{ opacity: 0, y: 10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  className="flex items-center justify-between rounded-lg border p-4"
                                 >
-                                  {integration.status === 'connected' && (
-                                    <Check className="mr-1 h-3 w-3" />
-                                  )}
-                                  {integration.status === 'error' && (
-                                    <X className="mr-1 h-3 w-3" />
-                                  )}
-                                  {integration.status}
-                                </Badge>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    handleIntegrationToggle(
-                                      integration.id,
-                                      integration.status === 'connected'
-                                        ? 'disconnected'
-                                        : 'connected'
-                                    )
-                                  }
-                                >
-                                  {integration.status === 'connected'
-                                    ? 'Disconnect'
-                                    : 'Connect'}
-                                </Button>
-                              </div>
-                            </motion.div>
-                          ))}
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>API Configuration</CardTitle>
-              <CardDescription>
-                Manage API keys and webhook endpoints
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="api-key">API Key</Label>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Input
-                      id="api-key"
-                      type={apiKeyVisible ? 'text' : 'password'}
-                      value="sk_test_4242424242424242"
-                      readOnly
-                      className="pr-10"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-0 top-0 h-full px-3"
-                      onClick={() => setApiKeyVisible(!apiKeyVisible)}
-                    >
-                      {apiKeyVisible ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </Button>
+                                  <div className="flex items-center gap-3">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                                      <integration.icon className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                      <p className="font-medium">
+                                        {integration.name}
+                                      </p>
+                                      <p className="text-sm text-muted-foreground">
+                                        {integration.description}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Badge
+                                      variant={
+                                        integration.status === 'connected'
+                                          ? 'secondary'
+                                          : integration.status === 'error'
+                                            ? 'destructive'
+                                            : 'outline'
+                                      }
+                                    >
+                                      {integration.status === 'connected' && (
+                                        <Check className="mr-1 h-3 w-3" />
+                                      )}
+                                      {integration.status === 'error' && (
+                                        <X className="mr-1 h-3 w-3" />
+                                      )}
+                                      {integration.status}
+                                    </Badge>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() =>
+                                        handleIntegrationToggle(
+                                          integration.id,
+                                          integration.status === 'connected'
+                                            ? 'disconnected'
+                                            : 'connected'
+                                        )
+                                      }
+                                    >
+                                      {integration.status === 'connected'
+                                        ? 'Disconnect'
+                                        : 'Connect'}
+                                    </Button>
+                                  </div>
+                                </motion.div>
+                              ))}
+                          </div>
+                        </div>
+                      )
+                    )}
                   </div>
-                  <Button variant="outline">
-                    <RefreshCcw className="mr-2 h-4 w-4" />
-                    Regenerate
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Use this key to authenticate API requests
-                </p>
-              </div>
+                </CardContent>
+              </Card>
 
-              <div className="space-y-2">
-                <Label htmlFor="webhook-url">Webhook URL</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="webhook-url"
-                    placeholder="https://your-domain.com/webhooks"
-                    value={webhookUrl}
-                    onChange={(e) => setWebhookUrl(e.target.value)}
-                  />
-                  <Button variant="outline">Test</Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Receive real-time event notifications
-                </p>
-              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>API Configuration</CardTitle>
+                  <CardDescription>
+                    Manage API keys and webhook endpoints
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="api-key">API Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="api-key"
+                          type={apiKeyVisible ? 'text' : 'password'}
+                          value="sk_test_4242424242424242"
+                          readOnly
+                          className="pr-10"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setApiKeyVisible(!apiKeyVisible)}
+                        >
+                          {apiKeyVisible ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                      <Button variant="outline">
+                        <RefreshCcw className="mr-2 h-4 w-4" />
+                        Regenerate
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Use this key to authenticate API requests
+                    </p>
+                  </div>
 
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertTitle>API Documentation</AlertTitle>
-                <AlertDescription className="space-y-2">
-                  <p>
-                    Learn how to integrate QuestLaunch with your applications.
-                  </p>
-                  <Button variant="link" className="h-auto p-0">
-                    View API Documentation
-                    <ExternalLink className="ml-1 h-3 w-3" />
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            </CardContent>
-          </Card>
+                  <div className="space-y-2">
+                    <Label htmlFor="webhook-url">Webhook URL</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="webhook-url"
+                        placeholder="https://your-domain.com/webhooks"
+                        value={webhookUrl}
+                        onChange={(e) => setWebhookUrl(e.target.value)}
+                      />
+                      <Button variant="outline">Test</Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Receive real-time event notifications
+                    </p>
+                  </div>
+
+                  <Alert>
+                    <Info className="h-4 w-4" />
+                    <AlertTitle>API Documentation</AlertTitle>
+                    <AlertDescription className="space-y-2">
+                      <p>
+                        Learn how to integrate QuestLaunch with your applications.
+                      </p>
+                      <Button variant="link" className="h-auto p-0">
+                        View API Documentation
+                        <ExternalLink className="ml-1 h-3 w-3" />
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                </CardContent>
+              </Card>
+            </>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Integrations</CardTitle>
+                <CardDescription>Connect tools you use every day</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Alert>
+                  <Info className="h-4 w-4" />
+                  <AlertTitle>Coming soon</AlertTitle>
+                  <AlertDescription>
+                    Production integrations will be available in a future release.
+                  </AlertDescription>
+                </Alert>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="advanced" className="space-y-4">

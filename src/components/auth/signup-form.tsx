@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useAuth } from '@/lib/auth-context'
+import { useAuth } from '@/lib/auth-context-enterprise'
 import { Mail, Lock, Eye, EyeOff, User, Building, Sparkles } from 'lucide-react'
 
 
@@ -23,7 +23,7 @@ export function SignupForm({ onToggleMode, onSuccess }: Readonly<SignupFormProps
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
   const [acceptTerms, setAcceptTerms] = React.useState(false)
   const [error, setError] = React.useState('')
-  const { signup, loginWithGoogle, isLoading } = useAuth()
+  const { signup, loginWithSSO, isLoading } = useAuth()
   const [formData, setFormData] = React.useState({
     firstName: '',
     lastName: '',
@@ -66,7 +66,7 @@ export function SignupForm({ onToggleMode, onSuccess }: Readonly<SignupFormProps
     setError('')
     
     try {
-      await loginWithGoogle()
+      await loginWithSSO('google')
       onSuccess?.()
     } catch (error) {
       console.error('Google signup failed:', error)

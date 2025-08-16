@@ -29,7 +29,7 @@ import {
   Calendar,
   Search,
 } from 'lucide-react'
-import { useDemoStore } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
 import { toast } from '@/hooks/use-toast'
 
 interface CommandDialogProps {
@@ -39,7 +39,7 @@ interface CommandDialogProps {
 
 export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
   const router = useRouter()
-  const { resetDemoData, campaigns, quests, widgets } = useDemoStore()
+  const { resetStore, campaigns, quests, widgets } = useEnterpriseStore()
 
   const runCommand = React.useCallback(
     (command: () => void) => {
@@ -50,18 +50,20 @@ export function CommandDialog({ open, onOpenChange }: CommandDialogProps) {
   )
 
   const handleResetDemoData = React.useCallback(() => {
-    resetDemoData()
+    // First seed new data
+    const { seedEnterpriseData } = require('@/lib/demo-data-seeder')
+    seedEnterpriseData()
     toast({
       title: 'Demo data reset! 🔄',
       description: 'All demo data has been restored to default values.',
     })
-  }, [resetDemoData])
+  }, [])
 
   // Get recent campaigns for quick access
   const recentCampaigns = campaigns.slice(0, 3)
 
   // Get active quests for quick access
-  const activeQuests = quests.filter((q) => q.status !== 'DONE').slice(0, 3)
+  const activeQuests = quests.filter((q) => q.status !== 'Done').slice(0, 3)
 
   return (
     <CommandDialogPrimitive open={open} onOpenChange={onOpenChange}>

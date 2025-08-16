@@ -16,7 +16,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { CommandDialog } from '@/components/command-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { useAuth } from '@/lib/auth-context'
+import { useAuth } from '@/lib/auth-context-enterprise'
 import { Search, Building2, Menu } from 'lucide-react'
 
 interface TopBarProps {

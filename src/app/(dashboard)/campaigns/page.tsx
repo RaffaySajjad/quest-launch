@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -32,7 +32,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Search, Users, LayoutGrid, List, Target } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { triggerQuestConfetti } from '@/lib/confetti'
-import { useDemoStore, type Quest } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
+import { seedEnterpriseData } from '@/lib/demo-data-seeder'
+import { useFeatureFlags } from '@/lib/feature-flags'
+import type { Quest } from '@/lib/store-types'
 import {
   staggerContainer,
   staggerItem,
@@ -86,15 +89,16 @@ const mockTeamMembers: TeamMember[] = [
 
 export default function CampaignsPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const {
     campaigns,
     quests: allQuests,
     users,
-    addQuest,
+    createQuest,
     moveQuest,
     updateQuest,
     deleteQuest,
-  } = useDemoStore()
+  } = useEnterpriseStore()
   const [selectedCampaignId, setSelectedCampaignId] = React.useState<
     string | null
   >(null)
@@ -103,8 +107,20 @@ export default function CampaignsPage() {
   const [createModalOpen, setCreateModalOpen] = React.useState(false)
   const [editingQuest, setEditingQuest] = React.useState<Quest | null>(null)
   const [viewMode, setViewMode] = React.useState<'board' | 'list'>('board')
+  const { enableMocks } = useFeatureFlags()
 
-  // Select the first campaign by default or the most recent one
+  // Ensure users exist for the assignee dropdown in quest modal
+  React.useEffect(() => {
+    if (enableMocks && users.length === 0) {
+      try {
+        seedEnterpriseData()
+      } catch (e) {
+        // no-op
+      }
+    }
+  }, [users.length])
+
+  // Select the first campaign by default or from query param
   const selectedCampaign = React.useMemo(() => {
     if (campaigns.length === 0) return null
     if (selectedCampaignId) {
@@ -115,10 +131,15 @@ export default function CampaignsPage() {
 
   // Auto-select first campaign when campaigns are loaded
   React.useEffect(() => {
+    const paramId = searchParams.get('campaign')
+    if (paramId && campaigns.some((c) => c.id === paramId)) {
+      setSelectedCampaignId(paramId)
+      return
+    }
     if (campaigns.length > 0 && !selectedCampaignId) {
       setSelectedCampaignId(campaigns[0].id)
     }
-  }, [campaigns, selectedCampaignId])
+  }, [campaigns, selectedCampaignId, searchParams])
 
   // Filter quests for the selected campaign
   const campaignQuests = React.useMemo(() => {
@@ -248,7 +269,7 @@ export default function CampaignsPage() {
   }
 
   const handleQuestCreate = (questData: Omit<Quest, 'id' | 'createdAt'>) => {
-    addQuest(questData)
+    createQuest(questData)
     setCreateModalOpen(false)
     toast({
       title: 'Quest created! 🎯',

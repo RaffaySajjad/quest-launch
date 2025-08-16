@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { ThemeProvider } from '@/components/providers'
-import { AuthProvider } from '@/lib/auth-context'
+import { FeatureFlagsProvider } from '@/lib/feature-flags'
+import { AuthProviderEnterprise } from '@/lib/auth-context-enterprise'
 import { DemoBanner } from '@/components/demo-banner'
 import './globals.css'
 
@@ -16,6 +17,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const showDemo = process.env.NEXT_PUBLIC_ENABLE_MOCKS === 'true'
+  const flags = { enableMocks: showDemo }
   return (
     <html
       lang="en"
@@ -29,10 +32,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>
-            <DemoBanner />
-            {children}
-          </AuthProvider>
+          <FeatureFlagsProvider flags={flags}>
+            <AuthProviderEnterprise>
+              {showDemo && <DemoBanner />}
+              {children}
+            </AuthProviderEnterprise>
+          </FeatureFlagsProvider>
         </ThemeProvider>
       </body>
     </html>

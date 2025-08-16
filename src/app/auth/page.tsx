@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useFeatureFlags } from '@/lib/feature-flags'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AppContainer } from '@/components/ui/app-container'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -30,6 +31,7 @@ export default function AuthPage() {
     router.push('/')
   }
 
+  const { enableMocks } = useFeatureFlags()
   return (
     <main className="min-h-screen">
       <div className="gradient-aurora fixed inset-0 -z-10" />
@@ -49,24 +51,26 @@ export default function AuthPage() {
 
       <AppContainer className="relative flex items-center justify-center min-h-screen px-4 py-12">
         <div className="w-full max-w-md space-y-6">
-          {/* Demo Info Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center"
-          >
-            <p className="text-sm text-muted-foreground">
-              🚀 <strong>This is a demo!</strong> Use any email with password{' '}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs font-mono">
-                demo
-              </code>{' '}
-              or{' '}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs font-mono">
-                password
-              </code>
-            </p>
-          </motion.div>
+          {/* Demo Info Banner (only when mocks are enabled) */}
+          {enableMocks && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center"
+            >
+              <p className="text-sm text-muted-foreground">
+                🚀 <strong>This is a demo!</strong> Use any email with password{' '}
+                <code className="rounded bg-muted px-1 py-0.5 text-xs font-mono">
+                  demo
+                </code>{' '}
+                or{' '}
+                <code className="rounded bg-muted px-1 py-0.5 text-xs font-mono">
+                  password
+                </code>
+              </p>
+            </motion.div>
+          )}
 
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}

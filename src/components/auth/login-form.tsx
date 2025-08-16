@@ -8,8 +8,9 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-import { useAuth } from '@/lib/auth-context'
+import { useAuth } from '@/lib/auth-context-enterprise'
 import { Mail, Lock, Eye, EyeOff, Sparkles } from 'lucide-react'
+import { useFeatureFlags } from '@/lib/feature-flags'
 
 
 interface LoginFormProps {
@@ -20,7 +21,8 @@ interface LoginFormProps {
 export function LoginForm({ onToggleMode, onSuccess }: Readonly<LoginFormProps>) {
   const [showPassword, setShowPassword] = React.useState(false)
   const [error, setError] = React.useState('')
-  const { login, loginWithGoogle, isLoading } = useAuth()
+  const { login, loginWithSSO, isLoading } = useAuth()
+  const { enableMocks } = useFeatureFlags()
   const [formData, setFormData] = React.useState({
     email: '',
     password: '',
@@ -43,7 +45,7 @@ export function LoginForm({ onToggleMode, onSuccess }: Readonly<LoginFormProps>)
     setError('')
     
     try {
-      await loginWithGoogle()
+      await loginWithSSO('google')
       onSuccess?.()
     } catch (error) {
       console.error('Google sign-in failed:', error)
@@ -69,9 +71,11 @@ export function LoginForm({ onToggleMode, onSuccess }: Readonly<LoginFormProps>)
           <CardDescription>
             Enter your credentials to access your QuestLaunch dashboard
           </CardDescription>
-          <div className="mt-2 rounded-md bg-blue-50 dark:bg-blue-950/20 p-3 text-xs text-blue-800 dark:text-blue-200">
-            <strong>Demo credentials:</strong> Use any email with password "demo" or "password"
-          </div>
+          {enableMocks && (
+            <div className="mt-2 rounded-md bg-blue-50 dark:bg-blue-950/20 p-3 text-xs text-blue-800 dark:text-blue-200">
+              <strong>Demo credentials:</strong> Use any email with password "demo" or "password"
+            </div>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Google Sign In */}

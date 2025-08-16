@@ -25,7 +25,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { toast } from '@/hooks/use-toast'
-import { useDemoStore } from '@/lib/store'
+import { useEnterpriseStore } from '@/lib/enterprise-store'
+import type { Campaign as EnterpriseCampaign } from '@/lib/store-types'
 import {
   ArrowLeft,
   Calendar,
@@ -52,9 +53,7 @@ import { cn } from '@/lib/utils'
 // Enhanced campaign form schema with playbook integration
 const campaignFormSchema = z.object({
   name: z.string().min(1, 'Campaign name is required').max(100, 'Name too long'),
-  type: z.enum(['Launch', 'Feature', 'Referral', 'Content'], {
-    required_error: 'Please select a campaign type',
-  }),
+  type: z.enum(['Launch', 'Feature', 'Referral', 'Content']),
   description: z
     .string()
     .min(10, 'Description must be at least 10 characters')
@@ -302,7 +301,7 @@ export default function NewCampaignPage() {
   const searchParams = useSearchParams()
   const playbookId = searchParams.get('playbook')
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  const { playbooks, addCampaign, addQuest } = useDemoStore()
+  const { playbooks, createCampaign, createQuest } = useEnterpriseStore()
 
   // Find the selected playbook if coming from playbooks page
   const selectedPlaybook = React.useMemo(() => {
@@ -366,35 +365,34 @@ export default function NewCampaignPage() {
         return
       }
 
-      // Create campaign
-      const campaignId = `campaign-${Date.now()}`
-      const newCampaign = {
+      // Create campaign in enterprise store and use returned id
+      const created: EnterpriseCampaign = createCampaign({
         name: data.name,
         type: data.type,
-        status: 'Active' as const,
+        status: 'Active',
         description: data.description,
         startDate: data.startDate,
         endDate: data.endDate,
         color: data.color,
-        playbookId: playbookId || undefined,
-      }
-
-      addCampaign(newCampaign)
+        createdBy: 'system',
+      })
+      const campaignId = created.id
 
       // Create quests from playbook templates if enabled
       if (data.createQuestsFromPlaybook && questTemplates.length > 0) {
-        questTemplates.forEach((template, index) => {
-          const questId = `quest-${Date.now()}-${index}`
-          addQuest({
+        questTemplates.forEach((template) => {
+          const mappedStatus = 'Backlog' as const
+          const dueDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+            .toISOString()
+          createQuest({
             campaignId,
             title: template.title,
             description: template.description,
             xp: template.xp,
-            status: template.status,
+            status: mappedStatus,
             priority: template.priority,
-            estimatedHours: template.estimatedHours,
-            assignee: '',
-            dueDate: '',
+            assigneeId: '',
+            dueDate,
             tags: [template.category],
           })
         })
@@ -405,8 +403,8 @@ export default function NewCampaignPage() {
         description: `${data.name} has been created successfully${data.createQuestsFromPlaybook && questTemplates.length > 0 ? ` with ${questTemplates.length} quests` : ''}.`,
       })
 
-      // Navigate back to campaigns
-      router.push('/campaigns')
+      // Navigate back to campaigns and preselect the newly created one
+      router.push(`/campaigns?campaign=${encodeURIComponent(campaignId)}`)
     } catch (error) {
       console.error('Failed to create campaign:', error)
       toast({
